@@ -77,6 +77,12 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #placeBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:6;display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}
 .touch #placeBar{bottom:calc(228px + env(safe-area-inset-bottom))}
 #placeBar .btn{background:#fff8e6;font-size:18px}
+#gameHud{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:none;background:#fff8e6;border:3px solid #3a2614;border-radius:18px;padding:3px 14px;font-size:17px;font-weight:800;text-align:center;max-width:min(52vw,560px);line-height:1.2;box-shadow:0 3px 0 #3a2614}
+#invite{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:#ffe98a;border:3px solid #3a2614;border-radius:18px;padding:8px 14px;font-size:18px;font-weight:800;text-align:center;max-width:min(86vw,420px);box-shadow:0 4px 0 #3a2614}
+#invite .btn{font-size:18px;min-height:38px;padding:2px 16px}
+#kdisp{font-size:34px;font-weight:800;letter-spacing:.14em;background:#fff;border:3px solid #3a2614;border-radius:14px;padding:2px 10px;margin:0 auto 10px;min-height:52px;width:min(100%,330px);box-sizing:border-box}
+#kpad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin-bottom:10px}
+#kpad .btn{font-size:26px;min-height:54px;padding:0}
 #hnote,#pnote{font-size:17px;font-weight:600;margin:0 0 10px;line-height:1.3}
 #hgrid,#pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .card.wide{grid-column:1/-1}
@@ -116,7 +122,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="msg"></div>
 <div id="cur"><div><i class="dia"></i><span id="dcount">0</span></div><div><i class="flk">❄</i><span id="fcount">0</span></div></div>
 <button id="mallBtn" class="btn">Open the Shop</button><button id="ctxBtn" class="btn"></button>
-<div id="tops"><button id="birdsBtn" class="btn">Birds</button><button id="decorBtn" class="btn">Decorate</button><button id="tasksBtn" class="btn">Tasks</button><button id="xmasBtn" class="btn">Christmas</button><button id="friendsBtn" class="btn">Friends</button><button id="timeBtn" class="btn" title="Skip to day or night">Day</button></div>
+<div id="tops"><button id="birdsBtn" class="btn">Birds</button><button id="decorBtn" class="btn">Decorate</button><button id="tasksBtn" class="btn">Tasks</button><button id="xmasBtn" class="btn">Christmas</button><button id="friendsBtn" class="btn">Friends</button><button id="gameBtn" class="btn">Game Host</button><button id="journalBtn" class="btn">Journal</button><button id="timeBtn" class="btn" title="Skip to day or night">Day</button></div>
 <div id="shop" class="overlay"><div class="sheet"><h2>Decorate the plaza</h2><p id="dnote"></p><div id="dgrid" class="grid"></div><div class="row" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button id="undoDecor" class="btn" style="background:#fff8e6">Take back the last one</button><button id="closeShop" class="btn">Close</button></div></div></div>
 <button id="buy" class="btn">Hatch an egg (100 coins)</button>
 <div id="book" class="overlay"><div class="sheet"><h2>Bird book</h2><div id="grid"></div><button id="closeBook" class="btn">Close</button></div></div>
@@ -127,6 +133,11 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 <div id="friends" class="overlay"><div class="sheet"><h2>Play with friends</h2><p id="fstatus"></p><div id="fbody"></div><button class="btn" data-close>Close</button></div></div>
 <div id="say" class="overlay"><div class="sheet"><h2>Say something</h2><div id="saygrid" class="rowb"></div><button class="btn" data-close style="background:#fff8e6">Close</button></div></div>
 <div id="placeBar"></div>
+<div id="gameHud"></div>
+<div id="invite"><span id="invTxt"></span><div class="rowb" style="margin:0"><button class="btn" data-inv="yes">Join</button><button class="btn" data-inv="no" style="background:#fff8e6">No thanks</button></div></div>
+<div id="gameUI" class="overlay"><div class="sheet"><h2 id="gtitle">Game Host</h2><p id="gnote"></p><div id="gbody"></div><button class="btn" data-close>Close</button></div></div>
+<div id="journal" class="overlay"><div class="sheet"><h2>Realm journal</h2><p id="jnote"></p><div id="jbody"></div><button class="btn" data-close>Close</button></div></div>
+<div id="keypad" class="overlay"><div class="sheet"><h2>Secret code</h2><p id="knote"></p><div id="kdisp"></div><div id="kpad"></div><button class="btn" data-close style="background:#fff8e6">Close</button></div></div>
 <div id="homeUI" class="overlay"><div class="sheet"><h2 id="htitle"></h2><p id="hnote"></p><div id="hgrid"></div><div class="rowb"><button id="undoFurn" class="btn" style="background:#fff8e6">Take back the last one</button><button class="btn" data-close>Close</button></div></div></div>
 <div id="pondUI" class="overlay"><div class="sheet"><h2>Pond pets</h2><p id="pnote"></p><div id="pgrid"></div><div id="plist"></div><div class="rowb"><button id="collectAll" class="btn"></button><button class="btn" data-close style="background:#fff8e6">Close</button></div></div></div>
 <div id="trade" class="overlay"><div class="sheet"><h2>Trade</h2><p id="trnote"></p><div id="trgrid"></div><button class="btn" data-close>Close</button></div></div>
@@ -743,6 +754,17 @@ NEW.nykra = body => { const p = buildBasic(body, { body: '#8f5bd6', belly: '#d9c
   onSurf(p.head, HEADE, 0, 1.45, flower('#c9a2ff', '#ffe066', 0.09), 1.0);
   [[-0.5, 0.5], [0.5, 0.5]].forEach(([a, e]) => onSurf(body, TORSO, Math.PI + a, e, flower('#b98cf5', '#ffe066', 0.05), 1.0));
   return p; };
+NEW.flowerpond = body => { const p = buildBasic(body, { body: '#ff9a3c', belly: '#ffd9a8', wing: '#f07f1e', beak: '#ffd23f', leg: '#d98a3a' });
+  const R = rngFrom(21), PK = ['#ff7eb6', '#ffb3d1', '#ff5fa2'];
+  for (let i = 0; i < 16; i++) onSurf(body, TORSO, R() * 6.283, -0.45 + R() * 1.3, flower(PK[i % 3], '#fff3a0', 0.04 + R() * 0.018), 1.0);
+  for (let i = 0; i < 7; i++) onSurf(p.head, HEADE, 1.1 + R() * 4.1, -0.3 + R() * 1.5, flower(PK[i % 3], '#fff3a0', 0.036), 1.0);
+  p.wingM.forEach((w, i) => { const s = i ? 1 : -1; [-0.05, -0.3].forEach((z, j) => { const f = flower(PK[(i + j) % 3], '#fff3a0', 0.04); f.rotation.x = -Math.PI / 2; f.position.set(s * 0.3, 0.06, z); w.parent.add(f); }); });
+  const NK = new T.Group(); NK.position.set(0, 0.93, 0.27); NK.rotation.x = Math.PI / 2 - 0.55; body.add(NK);
+  NK.add(new T.Mesh(new T.TorusGeometry(0.31, 0.025, 5, 18), mat('#4fae5a')));
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283, f = flower(['#ff7eb6', '#ffffff', '#ff5fa2', '#ffd23f'][i % 4], '#fff3a0', 0.045); f.position.set(Math.cos(a) * 0.33, Math.sin(a) * 0.33, 0); f.rotation.set(0, 0, a); f.rotateY(Math.PI / 2); NK.add(f); }
+  const leg = p.legs[1]; if (leg) { const B = new T.Group(); B.position.y = -0.2; leg.add(B); const tr = new T.Mesh(new T.TorusGeometry(0.06, 0.018, 5, 10), mat('#4fae5a')); tr.rotation.x = Math.PI / 2; B.add(tr);
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283, f = flower(i % 2 ? '#ff7eb6' : '#ffffff', '#fff3a0', 0.028); f.position.set(Math.sin(a) * 0.075, 0, Math.cos(a) * 0.075); f.rotation.y = a; B.add(f); } }
+  return p; };
 NEW.cardinal = body => { const p = buildBasic(body, { body: '#e0242b', belly: '#f04a4a', wing: '#b81820', beak: '#ff8a1f', leg: '#9a5a3a' });
   crest(p.head, '#e0242b', 0.5); ell('#1a1210', 0, -0.06, 0.26, 0.2, 0.15, 0.14, p.head, 10); return p; };
 NEW.bluejay = body => { const p = buildBasic(body, { body: '#3d7fe0', belly: '#f4f7fb', wing: '#2a62c4', beak: '#2a2a33', leg: '#4a4a55' });
@@ -811,6 +833,7 @@ Object.assign(SPECIES, {
   rubberduck: basicSpec('rubberduck', 'Rubber Duck', 'Shiny and squeaky like a bath toy.', {}),
   neonnya: basicSpec('neonnya', 'Neon Nya', 'Glowing LED lights that pulse in the dark.', {}),
   neonnyko: basicSpec('neonnyko', 'Neon Nyko', 'Neon gear and a little light on its head.', { noHat: true }),
+  flowerpond: basicSpec('flowerpond', 'Flower Pond', 'An orange bird with pink flower tattoos, a flower bracelet, and a flower necklace.', {}),
   nykra: basicSpec('nykra', 'Nykra', 'A purple bird with purple flowers on its head.', { noHat: true }),
   cloud: basicSpec('cloud', 'Cloud Bird', 'Fluffy and very soft. Floats down gently.', { fall: -0.8 }),
   rainbow: basicSpec('rainbow', 'Rainbow Bird', 'All the colors at once! Leaves a rainbow trail.', { rainbow: true }),
@@ -819,7 +842,7 @@ Object.assign(SPECIES, {
   whitebird: basicSpec('whitebird', 'White Bird', 'A snowy white bird.', {}),
   giftbird: basicSpec('giftbird', 'Gift Bird', 'Peeking out of a present! The Christmas level 100 prize.', { how: 'Reach Christmas level 100 to get this bird.' }),
 });
-ORDER.push('cardinal', 'bluejay', 'robin', 'toucan', 'cloud', 'rainbow', 'gem', 'blackbird', 'whitebird', 'rubberduck', 'neonnya', 'neonnyko', 'nykra', 'giftbird');
+ORDER.push('cardinal', 'bluejay', 'robin', 'toucan', 'cloud', 'rainbow', 'gem', 'blackbird', 'whitebird', 'rubberduck', 'neonnya', 'neonnyko', 'nykra', 'flowerpond', 'giftbird');
 if (!Array.isArray(save.birds)) save.birds = ['sparrow'];
 save.birds = save.birds.filter(k => SPECIES[k]); if (!save.birds.includes('sparrow')) save.birds.unshift('sparrow');
 if (!SPECIES[save.current] || !save.birds.includes(save.current)) save.current = 'sparrow';
@@ -986,8 +1009,10 @@ const EGGS = {
   snowsp: { name: 'Special snow egg', cost: { f: 80 }, pool: ['snowsnazzy', 'antlers'] },
 };
 const EORDER = ['basic', 'space', 'birthday', 'vip', 'snow', 'snowsp'];
-const SHOPBIRDS = { blackbird: { c: 150 }, whitebird: { c: 150 }, spots: { c: 300 }, balloon: { c: 400 }, cloud: { c: 500 }, rainbow: { c: 800 }, gem: { c: 1000 }, golden: { c: 3000 }, rubberduck: { d: 100 }, nykra: { d: 100 }, neonnya: { d: 100 }, neonnyko: { d: 100 } };
-const BUNDLE = { birds: ['neonnya', 'neonnyko'], cost: { d: 150 } };
+const SHOPBIRDS = { blackbird: { c: 150 }, whitebird: { c: 150 }, spots: { c: 300 }, balloon: { c: 400 }, cloud: { c: 500 }, rainbow: { c: 800 }, gem: { c: 1000 }, golden: { c: 3000 }, rubberduck: { d: 100 }, nykra: { d: 100 }, flowerpond: { d: 100 }, neonnya: { d: 100 }, neonnyko: { d: 100 } };
+const BUNDLES = [{ name: 'Blossoming Friends', pic: 'flowerpond', sub: 'Nykra and Flower Pond together, and you save 50 diamonds!', birds: ['nykra', 'flowerpond'], cost: { d: 150 }, got: 'You got Nykra and Flower Pond!' },
+  { name: 'Neon bundle', pic: 'neonnya', sub: 'Neon Nya and Neon Nyko together, and you save 50 diamonds!', birds: ['neonnya', 'neonnyko'], cost: { d: 150 }, got: 'You got Neon Nya and Neon Nyko!' }];
+const bundleOpen = B => !B.birds.some(k => save.birds.includes(k));
 const eggOf = k => EORDER.find(e => EGGS[e].pool.includes(k));
 const makeEgg = type => {
   const g = new T.Group(), R = rngFrom(type.length * 7 + 3), E = { c: new T.Vector3(0, 0, 0), s: new T.Vector3(0.7, 0.91, 0.7) };
@@ -1231,21 +1256,169 @@ save.house.items = save.house.items.filter(d => d && FURN[d.k]); save.house.item
 // pond pets
 const PETS = { frog: { name: 'Frog', egg: 150, up: 100, rate: 1 }, duck: { name: 'Duck', egg: 300, up: 200, rate: 2 } };
 const PETMAX = 6, PETLVL = 5;
-const buildPet = (k, g) => {
-  if (k === 'frog') { ell('#5fc24f', 0, 0.24, 0, 0.3, 0.22, 0.36, g, 12); ell('#d8f5a8', 0, 0.17, 0.08, 0.24, 0.15, 0.28, g, 10);
-    [-1, 1].forEach(s => { mesh(new T.SphereGeometry(0.11, 8, 6), '#5fc24f', s * 0.15, 0.45, 0.2, g); mesh(new T.SphereGeometry(0.06, 8, 6), '#1a1210', s * 0.16, 0.47, 0.28, g); ell('#4aa83d', s * 0.3, 0.1, -0.1, 0.12, 0.09, 0.2, g, 8); ell('#4aa83d', s * 0.22, 0.05, 0.28, 0.07, 0.04, 0.1, g, 6); }); }
-  else { ell('#ffffff', 0, 0.42, 0, 0.32, 0.26, 0.44, g, 12); mesh(new T.SphereGeometry(0.22, 12, 10), '#ffffff', 0, 0.82, 0.3, g); ell('#ffffff', 0, 0.62, 0.24, 0.13, 0.2, 0.13, g, 8);
-    ell('#ff9a1f', 0, 0.78, 0.52, 0.1, 0.035, 0.12, g, 8); [-1, 1].forEach(s => { mesh(new T.SphereGeometry(0.04, 6, 5), '#1a1210', s * 0.12, 0.88, 0.45, g); ell('#f1f1f1', s * 0.3, 0.45, -0.05, 0.06, 0.16, 0.3, g, 8); mesh(new T.CylinderGeometry(0.03, 0.03, 0.2, 5), '#ff9a1f', s * 0.12, 0.1, 0, g); mesh(new T.BoxGeometry(0.14, 0.03, 0.2), '#ff9a1f', s * 0.12, 0.015, 0.06, g); });
-    const tl = ell('#ffffff', 0, 0.6, -0.42, 0.1, 0.08, 0.14, g, 8); tl.rotation.x = 0.6; }
+const PAL = {
+  mossy: { n: 'Mossy', t: 0, a: '#6f9a4a', b: '#c9d9a0' }, haystack: { n: 'Haystack', t: 0, a: '#e3c66a', b: '#f7ecc0' }, sky: { n: 'Sky', t: 0, a: '#7cc4f2', b: '#e3f4ff' },
+  shadow: { n: 'Shadow', t: 1, a: '#3a3a4a', b: '#77778a' }, lavender: { n: 'Lavender', t: 1, a: '#b79cf0', b: '#ece2ff' }, softpink: { n: 'Soft Pink', t: 1, a: '#ffb3d1', b: '#fff0f6' },
+  flaming: { n: 'Flaming', t: 2, a: '#ff5a1f', b: '#ffd23f' }, gem: { n: 'Gem', t: 2, a: '#2fd0c0', b: '#b8fff4' }, gold: { n: 'Gold', t: 2, a: '#ffc928', b: '#fff3a0' },
+  sakura: { n: 'Sakura', t: 3, a: '#ffc2dc', b: '#ffffff' }, galaxy: { n: 'Galaxy', t: 3, a: '#3a2a7a', b: '#8a5ad6' }, aurora: { n: 'Aurora', t: 3, a: '#3be0a0', b: '#7a9cff' } };
+const TIER = ['Common', 'Rare', 'Super rare', 'Legendary'], TIERW = [60, 27, 10, 3];
+const PFX = { sparkly: ['Sparkly', 0.15], sprinkles: ['Sprinkles', 0.15], shiny: ['Shiny', 0.1], rainbow: ['Rainbow trail', 0.08] };
+const rollPet = () => { let r = Math.random() * 100, tr = 0; while (tr < 3 && r >= TIERW[tr]) { r -= TIERW[tr]; tr++; }
+  const ks = Object.keys(PAL).filter(k => PAL[k].t === tr); return { pal: ks[Math.floor(Math.random() * ks.length)], fx: Object.keys(PFX).filter(k => Math.random() < PFX[k][1]) }; };
+const shade = (c, k) => '#' + new T.Color(c).multiplyScalar(k).getHexString();
+const petTitle = p => (PAL[p.pal] ? PAL[p.pal].n + ' ' : '') + PETS[p.k].name;
+const petFx = p => (p.fx || []).map(k => PFX[k][0]);
+const buildPet = (k, g, pal, fx = []) => {
+  const P = PAL[pal], frog = k === 'frog', A = P ? P.a : frog ? '#5fc24f' : '#ffffff', B = P ? P.b : frog ? '#d8f5a8' : '#f1f1f1', D = P ? shade(P.a, 0.82) : frog ? '#4aa83d' : '#ffffff', bodyM = [];
+  const bm = m => { bodyM.push(m); return m; };
+  if (frog) { bm(ell(A, 0, 0.24, 0, 0.3, 0.22, 0.36, g, 12)); ell(B, 0, 0.17, 0.08, 0.24, 0.15, 0.28, g, 10);
+    [-1, 1].forEach(s => { bm(mesh(new T.SphereGeometry(0.11, 8, 6), A, s * 0.15, 0.45, 0.2, g)); mesh(new T.SphereGeometry(0.06, 8, 6), '#1a1210', s * 0.16, 0.47, 0.28, g); ell(D, s * 0.3, 0.1, -0.1, 0.12, 0.09, 0.2, g, 8); ell(D, s * 0.22, 0.05, 0.28, 0.07, 0.04, 0.1, g, 6); }); }
+  else { bm(ell(A, 0, 0.42, 0, 0.32, 0.26, 0.44, g, 12)); bm(mesh(new T.SphereGeometry(0.22, 12, 10), A, 0, 0.82, 0.3, g)); bm(ell(A, 0, 0.62, 0.24, 0.13, 0.2, 0.13, g, 8));
+    ell('#ff9a1f', 0, 0.78, 0.52, 0.1, 0.035, 0.12, g, 8); [-1, 1].forEach(s => { mesh(new T.SphereGeometry(0.04, 6, 5), '#1a1210', s * 0.12, 0.88, 0.45, g); ell(B, s * 0.3, 0.45, -0.05, 0.06, 0.16, 0.3, g, 8); mesh(new T.CylinderGeometry(0.03, 0.03, 0.2, 5), '#ff9a1f', s * 0.12, 0.1, 0, g); mesh(new T.BoxGeometry(0.14, 0.03, 0.2), '#ff9a1f', s * 0.12, 0.015, 0.06, g); });
+    const tl = bm(ell(A, 0, 0.6, -0.42, 0.1, 0.08, 0.14, g, 8)); tl.rotation.x = 0.6; }
+  const E = frog ? { c: new T.Vector3(0, 0.24, 0), s: new T.Vector3(0.3, 0.22, 0.36) } : { c: new T.Vector3(0, 0.42, 0), s: new T.Vector3(0.32, 0.26, 0.44) }, R = rngFrom(k.length * 31 + (pal || '').length * 7);
+  const back = () => [Math.PI + (R() - 0.5) * 3.6, 0.25 + R() * 1.1];
+  if (pal === 'galaxy') for (let i = 0; i < 14; i++) { const [a, e] = back(); onSurf(g, E, a, e, new T.Mesh(new T.SphereGeometry(0.018 + R() * 0.02, 5, 4), glowM(i % 3 ? '#ffffff' : '#ffd6ff')), 1.0); }
+  if (pal === 'sakura') for (let i = 0; i < 6; i++) { const [a, e] = back(); onSurf(g, E, a, e, flower('#ff7eb6', '#fff3a0', 0.04), 1.0); }
+  if (pal === 'flaming') for (let i = 0; i < 5; i++) { const [a, e] = back(); onSurf(g, E, a, Math.max(e, 0.7), cone(i % 2 ? '#ffd23f' : '#ff3a1f', 0.06, 0.2 + R() * 0.14, true), 0.95); }
+  if (pal === 'gem') for (let i = 0; i < 4; i++) { const [a, e] = back(); const c = new T.Mesh(new T.OctahedronGeometry(0.07 + R() * 0.03), new T.MeshPhongMaterial({ color: '#b8fff4', shininess: 120, flatShading: true })); onSurf(g, E, a, Math.max(e, 0.6), c, 1.0); }
+  if (fx.includes('sprinkles')) for (let i = 0; i < 14; i++) { const [a, e] = back(); const b = new T.Mesh(new T.BoxGeometry(0.03, 0.03, 0.08), mat(RB[i % 6])); onSurf(g, E, a, e, b, 1.02); b.rotateZ(R() * 3); b.rotateX(1.57); }
+  const glossy = fx.includes('shiny') || pal === 'gem' || pal === 'gold';
+  g.traverse(m => { if (!m.isMesh || !m.material.isMeshLambertMaterial) return; const c = m.material.color;
+    if (glossy) m.material = new T.MeshPhongMaterial({ color: c, shininess: 120, specular: '#ffffff', emissive: c, emissiveIntensity: fx.includes('shiny') ? 0.3 : 0.12 });
+    else if (pal === 'flaming' && bodyM.includes(m)) { m.material.emissive = new T.Color('#ff2a00'); m.material.emissiveIntensity = 0.4; } });
+  if (pal === 'aurora') g.userData.aur = bodyM.map(m => m.material);
 };
 const coinTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#ffc928'; x.strokeStyle = '#a86a00'; x.lineWidth = 6; x.beginPath(); x.arc(32, 32, 26, 0, 6.3); x.fill(); x.stroke(); x.fillStyle = '#fff3a0'; x.beginPath(); x.arc(24, 24, 8, 0, 6.3); x.fill(); return new T.CanvasTexture(c); })();
 const petObjs = [];
-const petRate = p => PETS[p.k].rate * p.lvl;
+const PMULT = [1, 1.5, 2, 3];
+const petRate = p => PETS[p.k].rate * p.lvl * (PAL[p.pal] ? PMULT[PAL[p.pal].t] : 1);
 const petReady = p => Math.max(0, Math.min(petRate(p) * 60, (Date.now() - p.last) / 60000 * petRate(p)));
-const spawnPet = p => { const g = new T.Group(), b = new T.Group(); g.add(b); buildPet(p.k, b); const a = Math.random() * 6.283, d = 3 + Math.random() * 9; g.position.set(POND.x + Math.cos(a) * d, 0, POND.z + Math.sin(a) * d); scene.add(g);
+const sparkTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.fillStyle = '#fffbe0'; x.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, r = i % 2 ? 7 : 30; x.lineTo(32 + Math.cos(a) * r, 32 + Math.sin(a) * r); } x.fill(); return new T.CanvasTexture(c); })();
+const ptrail = [...Array(40)].map(() => { const m = new T.Mesh(new T.CircleGeometry(0.22, 10), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.9, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.visible = false; scene.add(m); return { m, life: 0 }; });
+let ptI = 0;
+const spawnPet = (p, list = petObjs, at) => { const g = new T.Group(), b = new T.Group(), fx = p.fx || []; g.add(b); buildPet(p.k, b, p.pal, fx); const a = Math.random() * 6.283, d = 3 + Math.random() * 9;
+  g.position.set(at ? at[0] : POND.x + Math.cos(a) * d, 0, at ? at[1] : POND.z + Math.sin(a) * d); scene.add(g);
   const coin = new T.Sprite(new T.SpriteMaterial({ map: coinTex, depthTest: false })); coin.scale.set(0.6, 0.6, 1); coin.position.y = 1.5; coin.visible = false; g.add(coin);
-  petObjs.push({ p, g, b, coin, tx: g.position.x, tz: g.position.z, wait: Math.random() * 2, hop: 0, fx: 0, fz: 0, hx: 0, hz: 0, yaw: Math.random() * 6 }); };
-save.pets = save.pets.filter(p => p && PETS[p.k] && typeof p.last === 'number').slice(0, PETMAX); save.pets.forEach(p => { p.lvl = Math.max(1, Math.min(PETLVL, p.lvl | 0)); spawnPet(p); });
+  const sp = fx.includes('sparkly') ? [0, 1, 2, 3].map(() => { const s = new T.Sprite(new T.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false })); g.add(s); return s; }) : null;
+  const o = { p, g, b, coin, sp, rb: fx.includes('rainbow'), aur: b.userData.aur, tx: g.position.x, tz: g.position.z, wait: Math.random() * 2, hop: 0, fx: 0, fz: 0, hx: 0, hz: 0, yaw: Math.random() * 6, ph: Math.random() * 6, td: 0, lx: 0, lz: 0 }; list.push(o); return o; };
+save.pets = save.pets.filter(p => p && PETS[p.k] && typeof p.last === 'number').slice(0, PETMAX);
+save.pets.forEach(p => { p.lvl = Math.max(1, Math.min(PETLVL, p.lvl | 0)); if (!PAL[p.pal]) delete p.pal; p.fx = Array.isArray(p.fx) ? p.fx.filter((k, i, a) => PFX[k] && a.indexOf(k) === i) : []; spawnPet(p); });
+let pondHatch = null;
+const finishPondHatch = () => { const h = pondHatch; if (!h) return; pondHatch = null; scene.remove(h.g); spawnPet(h.p, petObjs, [h.x, h.z]); const P = PAL[h.p.pal], f = petFx(h.p);
+  ding(true); toast(`It hatched! A ${TIER[P.t]} ${petTitle(h.p)}${f.length ? ' with ' + f.join(' and ') : ''}!`, 5); };
+const startPondHatch = p => { const g = new T.Group(), frog = p.k === 'frog'; let x = pos.x + Math.sin(yaw) * 2.2, z = pos.z + Math.cos(yaw) * 2.2; const d = Math.hypot(x - POND.x, z - POND.z); if (d > POND.r - 1.5) { x = POND.x + (x - POND.x) / d * (POND.r - 1.5); z = POND.z + (z - POND.z) / d * (POND.r - 1.5); }
+  const E = { c: new T.Vector3(0, 0.5, 0), s: new T.Vector3(0.36, 0.48, 0.36) }; ell(frog ? '#a8e08a' : '#fff3d6', 0, 0.5, 0, 0.36, 0.48, 0.36, g, 14);
+  for (let i = 0; i < 9; i++) onSurf(g, E, Math.random() * 6.283, -0.8 + Math.random() * 1.8, blob(frog ? '#4aa83d' : '#ffb82e', 0.05 + Math.random() * 0.04, 0.3), 0.99);
+  g.position.set(x, 0, z); scene.add(g); pondHatch = { p, g, x, z, t0: t }; };
+// ---------- neighbors' houses, realms, secret code ----------
+let visit = null;
+const NB = [
+  { name: 'Coco', key: 'owl', at: [-36, -16], wall: 'Mint', floor: 'Dark wood', roof: '#4fae5a',
+    items: [['shelf', -5, -4.3, 0], ['shelf', -3.2, -4.3, 0], ['bed', 4.6, -2.8, 0], ['rug', 0, 0.8, 0], ['lamp', 6.2, -4.2, 0], ['picture', 1.5, -4.94, 0], ['table', -4.5, 2.4, 0], ['chair', -2.8, 2.4, -1.57]],
+    pets: [['frog', 3, 'mossy'], ['frog', 2, 'lavender', 'sparkly'], ['duck', 1, 'sky']], hint: ['Hoo! Something glows high', 'above the fountain. Fly up!'] },
+  { name: 'Mango', key: 'toucan', at: [40, -8], wall: 'Yellow', floor: 'Grass', roof: '#ff8a1f',
+    items: [['sofa', 0, -4, 0], ['plant', -6, -4, 0], ['plant', 6, -4, 0], ['toybox', -5, 2.5, 1.57], ['fishbowl', 5.5, 1, 0], ['rug', 0, 0, 0], ['picture', -3, -4.94, 0], ['picture', 3, -4.94, 0]],
+    pets: [['duck', 4, 'gold', 'shiny'], ['duck', 2, 'flaming', 'rainbow'], ['frog', 1, 'softpink', 'sprinkles']], hint: ['At night a star door opens', 'somewhere in the Snow!'] },
+  { name: 'Pebble', key: 'penguin', at: [4, 44], wall: 'Blue', floor: 'Stone', roof: '#5b8def',
+    items: [['bed', -4.5, -3, 0], ['table', 3, 1, 0], ['chair', 4.6, 1, -1.57], ['chair', 1.4, 1, 1.57], ['shelf', 5.8, -4.3, 0], ['lamp', -6.2, 3.8, 0], ['rug', -1, 1.5, 0]],
+    pets: [['frog', 2, 'shadow'], ['duck', 3, 'galaxy', 'sparkly'], ['duck', 1, 'haystack']], hint: ['The cave behind the waterfall', 'wants a secret code. Look for', 'hidden numbers around the map!'] },
+];
+const REALMS = {
+  d: { name: 'the Depths', x: 0, z: 650, r: 26, ceil: 9, bg: '#0a0620', fog: [8, 62], hemi: 0.5, sun: 0.12, hi: 'You found the Depths! Glowing crystals everywhere...' },
+  c: { name: 'the Cloud Kingdom', x: 0, z: 850, r: 28, ceil: 20, bg: '#bfe6ff', fog: [45, 130], hemi: 1, sun: 0.7, hi: 'You found the Cloud Kingdom! So fluffy up here.' },
+  s: { name: 'the Star Realm', x: 0, z: 1050, r: 28, ceil: 22, bg: '#070a2a', fog: [40, 130], hemi: 0.6, sun: 0.3, hi: 'You found the Star Realm! Look at all the stars.' } };
+if (!save.realms || typeof save.realms !== 'object') save.realms = {};
+if (!save.chest || typeof save.chest !== 'object') save.chest = {};
+if (!Array.isArray(save.code) || save.code.length !== 4) save.code = [0, 0, 0, 0];
+const CODE = '29381293', CODEP = ['29', '38', '12', '93'];
+const portals = [], chests = [], codeSpots = [], realmAnim = [];
+const glowB = (geo, col, x, y, z, op = 1, par = scene) => { const m = new T.Mesh(geo, new T.MeshBasicMaterial({ color: col, transparent: op < 1, opacity: op, side: T.DoubleSide, depthWrite: op >= 1 })); m.position.set(x, y, z); par.add(m); return m; };
+const emis = (geo, col, x, y, z, k = 0.7, par = scene) => { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: k, flatShading: true })); m.position.set(x, y, z); par.add(m); return m; };
+const addPortal = (from, to, x, y, z, col, flat, night) => { const g = new T.Group(); g.position.set(x, y, z); scene.add(g);
+  g.add(new T.Mesh(new T.TorusGeometry(1.9, 0.28, 8, 28), new T.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.9 })));
+  const in1 = new T.Mesh(new T.CircleGeometry(1.75, 24), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.45, side: T.DoubleSide, depthWrite: false })); g.add(in1);
+  if (flat) g.rotation.x = Math.PI / 2; portals.push({ from, to, x, y, z, g, in1, night }); };
+const addChest = (k, x, z) => { const g = new T.Group(); g.position.set(x, 0, z); scene.add(g); mesh(new T.BoxGeometry(1.4, 0.8, 0.9), '#a8622a', 0, 0.4, 0, g); mesh(new T.BoxGeometry(1.46, 0.14, 0.96), '#ffc928', 0, 0.78, 0, g);
+  const lid = new T.Group(); lid.position.set(0, 0.85, -0.45); g.add(lid); mesh(new T.BoxGeometry(1.4, 0.4, 0.9), '#c47a35', 0, 0.2, 0.45, lid); mesh(new T.BoxGeometry(0.2, 0.3, 0.08), '#ffc928', 0, 0.1, 0.92, lid);
+  if (save.chest[k]) lid.rotation.x = -1.2; chests.push({ k, x, z, lid }); };
+const paper = (lines, w, big) => { const c = document.createElement('canvas'); c.width = 512; c.height = 60 + lines.length * 46 + (big ? 110 : 0); const x = c.getContext('2d'); x.fillStyle = big ? '#fff3c4' : '#ffffff'; x.strokeStyle = '#3a2614'; x.lineWidth = 8;
+  x.beginPath(); x.roundRect ? x.roundRect(6, 6, 500, c.height - 12, 30) : x.rect(6, 6, 500, c.height - 12); x.fill(); x.stroke(); x.fillStyle = '#3a2614'; x.textAlign = 'center'; x.font = '700 34px "Baloo 2", sans-serif'; const mw = Math.max(...lines.map(l => x.measureText(l).width)); if (mw > 450) x.font = `700 ${Math.floor(34 * 450 / mw)}px "Baloo 2", sans-serif`;
+  lines.forEach((l, i) => x.fillText(l, 256, 62 + i * 46)); if (big) { x.font = '800 110px "Baloo 2", sans-serif'; x.fillText(big, 256, c.height - 38); }
+  const s = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), depthTest: !!big })); s.scale.set(w, w * c.height / 512, 1); return s; };
+const addCode = (i, x, y, z, pl, nb, par = scene) => { const s = paper([`Secret code, part ${i + 1} of 4`], 1.5, CODEP[i]); s.position.set(x, y, z); par.add(s); codeSpots.push({ i, x, y, z, pl, nb }); };
+{
+  // neighbors
+  const roomy = (x, z, need) => !colliders.some(c => Math.hypot(x - c.x, z - c.z) < c.r + need) && !igloos.some(c => Math.hypot(x - c.x, z - c.z) < c.r + need);
+  const findSpot = (x0, z0, need) => { for (let d = 0; d < 14; d += 1.5) for (let a = 0; a < 6.283; a += 0.5) { const x = x0 + Math.cos(a) * d, z = z0 + Math.sin(a) * d; if (roomy(x, z, need)) return [x, z]; if (!d) break; } return [x0, z0]; };
+  NB.forEach(N => { N.at = findSpot(N.at[0], N.at[1], 5.5); const [ax, az] = N.at, sp = SPECIES[N.key];
+    const g = new T.Group(); g.position.set(ax, 0, az); g.rotation.y = Math.atan2(-ax, -az); scene.add(g);
+    mesh(new T.BoxGeometry(3.4, 3, 3.4), WALLC[N.wall], 0, 1.5, 0, g); const rf = mesh(new T.ConeGeometry(3.1, 2, 4), N.roof, 0, 4, 0, g); rf.rotation.y = Math.PI / 4;
+    mesh(new T.CircleGeometry(0.75, 20), '#3a2614', 0, 1.5, 1.71, g); mesh(new T.BoxGeometry(0.7, 0.7, 0.1), '#bfe8ff', 1.1, 2.1, 1.7, g); mesh(new T.CylinderGeometry(0.25, 0.25, 1.2, 6), '#8a5a33', -0.9, 4.2, -0.6, g);
+    colliders.push({ x: ax, z: az, r: 2.5, h: 5 });
+    const s = label(N.name, 'house', WALLC[N.wall]); s.position.set(ax, 6.3, az); s.scale.set(3.4, 1.7, 1);
+    N.fg = new T.Group(); N.fg.visible = false; scene.add(N.fg);
+    N.items.forEach(([k, x, z, ry]) => { const f = new T.Group(); f.position.set(HOUSE.x + x, 0, HOUSE.z + z); f.rotation.y = ry; FURN[k].build(f); N.fg.add(f); });
+    N.host = new T.Group(); const hb = new T.Group(); N.host.add(hb); N.parts = sp.build(hb); N.parts.wings.forEach(w => { w.rotation.z = -w.userData.s * sp.fold; w.rotation.y = w.userData.s * 0.12; });
+    N.host.scale.setScalar(sp.scale); N.host.position.set(HOUSE.x - 2, 0, HOUSE.z - 1.5); N.fg.add(N.host);
+    N.bub = paper(N.hint, 4.2 / sp.scale); N.bub.renderOrder = 6; N.bub.position.y = 3.3 / sp.scale; N.bub.visible = false; N.host.add(N.bub);
+    N.petObjs = []; N.pets.forEach(([k, lvl, pal, f]) => { const o = spawnPet({ k, lvl, pal, fx: f ? [f] : [], last: Date.now() }, N.petObjs); o.g.visible = false; });
+  });
+  addCode(3, HOUSE.x + 1, 2.7, HOUSE.z - 4.85, 'h', NB[2], NB[2].fg);
+  const ig = igloos[igloos.length - 1]; if (ig) addCode(0, ig.x + Math.cos(ig.door + 2.4) * (ig.r - 1.7), 1.2, ig.z + Math.sin(ig.door + 2.4) * (ig.r - 1.7), 'w');
+  const gg = extraCoins.find(c => c.id === 'garden'); if (gg) addCode(1, gg.x, 2.7, gg.z, 'w');
+  addCode(2, -15.8, 1, -11.9, 'w');
+  // the code door at the back of the waterfall cave
+  { const [dx, dz] = toW(CAVE, 0, -17.6), [cx, cz] = toW(CAVE, 0, -14); const g = new T.Group(); g.position.set(dx, 0, dz); g.rotation.y = Math.atan2(cx - dx, cz - dz); scene.add(g);
+    mesh(new T.BoxGeometry(2.6, 3.4, 0.3), '#2a2440', 0, 1.7, 0, g); const ar = emis(new T.TorusGeometry(1.25, 0.1, 6, 20, Math.PI), '#9b6bff', 0, 2, 0.17, 0.9, g);
+    emis(new T.BoxGeometry(0.1, 2, 0.1), '#9b6bff', -1.25, 1, 0.17, 0.9, g); emis(new T.BoxGeometry(0.1, 2, 0.1), '#9b6bff', 1.25, 1, 0.17, 0.9, g);
+    mesh(new T.BoxGeometry(0.8, 1, 0.1), '#14121f', 0, 1.5, 0.2, g); for (let i = 0; i < 9; i++) emis(new T.BoxGeometry(0.16, 0.16, 0.05), '#3be0ff', -0.24 + (i % 3) * 0.24, 1.76 - Math.floor(i / 3) * 0.24, 0.26, 0.9, g); }
+  // portals in the world
+  addPortal('w', 'c', 0, 20, 0, '#ffffff', true); { const [sx, sz] = findSpot(SNOW.cx + 14, SNOW.cz - 16, 4); addPortal('w', 's', sx, 1.9, sz, '#ffe14a', false, true); }
+  // the Depths
+  { const Q = REALMS.d, r = rngFrom(606), X = Q.x, Z = Q.z, CC = ['#3be0ff', '#ff5ce0', '#9b6bff', '#44e08a'];
+    disc(Q.r + 12, '#191233', X, Z, 0.02); const pool = glowB(new T.CircleGeometry(6, 32), '#3a7bff', X, 0.05, Z, 0.85); pool.rotation.x = -Math.PI / 2;
+    const pl = new T.PointLight('#8aa6ff', 1.3, 48); pl.position.set(X, 6, Z); scene.add(pl);
+    for (let i = 0; i < 30; i++) { const a = r() * 6.283, d = 8.5 + r() * 16, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, n = 2 + Math.floor(r() * 3), col = CC[i % 4]; if (Math.abs(x - X) < 3 && z > Z) continue;
+      for (let j = 0; j < n; j++) { const h = 0.8 + r() * 2.4, c = emis(new T.ConeGeometry(0.22 + r() * 0.25, h, 5), col, x + (r() - 0.5) * 0.9, h / 2, z + (r() - 0.5) * 0.9, 0.75); c.rotation.z = (r() - 0.5) * 0.5; }
+      colliders.push({ x, z, r: 0.5, h: 2 }); }
+    for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = 7 + r() * 18, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, h = 0.6 + r() * 1.6; mesh(new T.CylinderGeometry(0.1, 0.14, h, 6), '#e8e0ff', x, h / 2, z); emis(new T.SphereGeometry(0.3 + h * 0.22, 10, 6, 0, 6.3, 0, 1.57), CC[(i + 1) % 4], x, h, z, 0.8); }
+    for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283 + r() * 0.1, d = Q.r + 5 + r() * 3, h = 8 + r() * 9; mesh(new T.ConeGeometry(2.4 + r() * 1.5, h, 6), '#2a1f52', X + Math.cos(a) * d, h / 2, Z + Math.sin(a) * d); }
+    for (let i = 0; i < 18; i++) { const a = r() * 6.283, d = r() * 26, h = 2 + r() * 4, c = mesh(new T.ConeGeometry(0.5 + r() * 0.6, h, 5), '#2a1f52', X + Math.cos(a) * d, 13 - h / 2, Z + Math.sin(a) * d); c.rotation.x = Math.PI; }
+    const orbs = [...Array(12)].map((_, i) => { const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: CC[i % 4], blending: T.AdditiveBlending, transparent: true, depthWrite: false })); const a = r() * 6.283, d = r() * 22; s.userData = { x: X + Math.cos(a) * d, z: Z + Math.sin(a) * d, o: r() * 6 }; s.scale.set(1.6, 1.6, 1); scene.add(s); return s; });
+    realmAnim.push(['d', () => { orbs.forEach(s => { const u = s.userData; s.position.set(u.x + Math.sin(t * 0.4 + u.o) * 2, 3 + Math.sin(t * 0.7 + u.o) * 1.8, u.z + Math.cos(t * 0.3 + u.o) * 2); }); pool.material.opacity = 0.7 + Math.sin(t * 2) * 0.15; }]);
+    for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + 0.3; extraCoins.push({ x: X + Math.cos(a) * (10 + (i % 3) * 5), y: i % 4 === 0 ? 4.5 : 1, z: Z + Math.sin(a) * (10 + (i % 3) * 5) }); }
+    addChest('d', X, Z - 21); addPortal('d', 'w', X, 1.9, Z + Q.r - 1.5, '#9b6bff'); }
+  // the Cloud Kingdom
+  { const Q = REALMS.c, r = rngFrom(707), X = Q.x, Z = Q.z, W = '#ffffff';
+    disc(Q.r + 14, W, X, Z, 0.02);
+    const puff = (x, y, z, s) => { [[0, 0, 0, 1], [0.9, -0.1, 0.2, 0.75], [-0.9, -0.15, -0.1, 0.7], [0.2, 0.45, -0.2, 0.7], [0, -0.1, 0.8, 0.6]].forEach(([a, b, c, k]) => { const m = new T.Mesh(new T.SphereGeometry(s * k, 10, 8), new T.MeshLambertMaterial({ color: W })); m.position.set(x + a * s, y + b * s, z + c * s); scene.add(m); }); };
+    for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283; puff(X + Math.cos(a) * (Q.r + 3), 0.8, Z + Math.sin(a) * (Q.r + 3), 2.2 + r() * 1.4); }
+    for (let i = 0; i < 12; i++) { const a = r() * 6.283, d = 9 + r() * 15, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d; if (z < Z - 13 && Math.abs(x - X) < 8) continue; puff(x, 0.3, z, 0.8 + r() * 0.7); }
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + 0.4, d = 10 + (i % 3) * 6, y = 5 + (i % 4) * 2.4, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d; puff(x, y, z, 1.3); extraCoins.push({ x, y: y + 2.2, z }); }
+    RB.forEach((c, i) => { const m = new T.Mesh(new T.TorusGeometry(9 - i * 0.55, 0.3, 6, 36, Math.PI), new T.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 0.25 })); m.position.set(X, 0, Z - 4); scene.add(m); });
+    for (let i = 0; i < 5; i++) extraCoins.push({ x: X - 6 + i * 3, y: 1, z: Z - 4 });
+    const cz = Z - 19; [[-5, -3], [5, -3], [-5, 3], [5, 3]].forEach(([a, b]) => { mesh(new T.CylinderGeometry(1.3, 1.5, 6, 12), '#fff0f6', X + a, 3, cz + b); mesh(new T.ConeGeometry(1.8, 2.6, 12), '#ff9ac1', X + a, 7.3, cz + b); mesh(new T.SphereGeometry(0.2, 8, 6), '#ffd23f', X + a, 8.7, cz + b); colliders.push({ x: X + a, z: cz + b, r: 1.5, h: 8 }); });
+    mesh(new T.BoxGeometry(10, 4, 0.6), '#fff0f6', X, 2, cz - 3); [-1, 1].forEach(s => { mesh(new T.BoxGeometry(0.6, 4, 6), '#fff0f6', X + s * 5, 2, cz); mesh(new T.BoxGeometry(3, 4, 0.6), '#fff0f6', X + s * 3.4, 2, cz + 3); }); mesh(new T.BoxGeometry(4, 1, 0.6), '#ff9ac1', X, 4.4, cz + 3);
+    glowB(new T.SphereGeometry(4, 16, 12), '#fff3a0', X + 26, 26, Z - 44).material.fog = false;
+    addChest('c', X, cz - 1); addPortal('c', 'w', X, 1.9, Z + Q.r - 1.5, '#ff9ac1'); }
+  // the Star Realm
+  { const Q = REALMS.s, r = rngFrom(808), X = Q.x, Z = Q.z;
+    disc(Q.r + 14, '#141a4a', X, Z, 0.02); [8, 15, 22].forEach((d, i) => { const m = glowB(new T.RingGeometry(d, d + 0.25, 48), ['#ffe14a', '#7a9cff', '#ff9ac1'][i], X, 0.06, Z, 0.8); m.rotation.x = -Math.PI / 2; });
+    const P = new Float32Array(500 * 3); for (let i = 0; i < 500; i++) { const a = r() * 6.283, e = r() * 1.4, d = 70 + r() * 20; P[i * 3] = X + Math.cos(a) * Math.cos(e) * d; P[i * 3 + 1] = Math.sin(e) * d + 2; P[i * 3 + 2] = Z + Math.sin(a) * Math.cos(e) * d; }
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.BufferAttribute(P, 3)); const pts = new T.Points(pg, new T.PointsMaterial({ color: '#ffffff', size: 0.9, fog: false })); pts.frustumCulled = false; scene.add(pts);
+    const gems = []; for (let i = 0; i < 16; i++) { const a = r() * 6.283, d = 5 + r() * 20, y = 2.5 + r() * 9, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d; gems.push(emis(new T.OctahedronGeometry(0.5 + r() * 0.4), i % 3 ? '#ffe14a' : '#ffffff', x, y, z, 0.9)); if (i % 2) extraCoins.push({ x, y: y + 1.6, z }); }
+    [[-20, 14, -18, 4.5, '#ff9a3c', '#ffd23f'], [22, 17, -10, 3.2, '#7a9cff', '#e3f4ff'], [6, 20, -30, 5.5, '#b28dff', '#ff9ac1']].forEach(([a, y, b, s, c1, c2]) => { const m = mesh(new T.SphereGeometry(s, 18, 14), c1, X + a, y, Z + b); m.material.fog = false; const rg = mesh(new T.TorusGeometry(s * 1.6, s * 0.12, 6, 32), c2, X + a, y, Z + b); rg.rotation.x = 1.2; rg.material.fog = false; });
+    for (let i = 0; i < 10; i++) { const a = r() * 6.283, d = 9 + r() * 16, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d, s = 0.6 + r() * 0.8; if (Math.abs(x - X) < 3) continue; mesh(new T.DodecahedronGeometry(s, 0), '#8f93a8', x, s * 0.5, z); colliders.push({ x, z, r: s * 0.8, h: s * 1.4 }); }
+    const rx = X + 11, rz = Z - 9; mesh(new T.CylinderGeometry(1, 1, 4, 14), '#ffffff', rx, 3, rz); mesh(new T.ConeGeometry(1, 1.8, 14), '#e8243c', rx, 5.9, rz); mesh(new T.SphereGeometry(0.45, 12, 8), '#3bb7ff', rx, 3.6, rz + 0.8); emis(new T.ConeGeometry(0.7, 1.4, 10), '#ffb82e', rx, 0.6, rz, 0.9).rotation.x = Math.PI;
+    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283, f = mesh(new T.BoxGeometry(0.15, 1.6, 1), '#e8243c', rx + Math.sin(a) * 1.2, 1.6, rz + Math.cos(a) * 1.2); f.rotation.y = a; } colliders.push({ x: rx, z: rz, r: 1.5, h: 7 });
+    for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; extraCoins.push({ x: X + Math.cos(a) * 15, y: 1, z: Z + Math.sin(a) * 15 }); }
+    realmAnim.push(['s', dt => { gems.forEach((m, i) => { m.rotation.y += dt * (1 + i % 3); m.rotation.x += dt * 0.5; }); }]);
+    addChest('s', X, Z - 21); addPortal('s', 'w', X, 1.9, Z + Q.r - 1.5, '#ffe14a'); }
+}
+const syncVisit = () => { const v = visit; wallMat.color.set(v ? WALLC[v.wall] : WALLC[save.house.wall] || WALLC.Cream); floorMat.color.set(v ? FLOORC[v.floor] : FLOORC[save.house.floor] || FLOORC.Wood);
+  furnObjs.forEach(g => { g.visible = !v; }); petObjs.forEach(o => { o.g.visible = !v; }); NB.forEach(N => { const on = N === v; N.fg.visible = on; N.petObjs.forEach(o => { o.g.visible = on; }); }); };
 // shop pictures of furniture and pets
 const fpics = {};
 try {
@@ -1397,7 +1570,7 @@ const renderMall = () => {
     h = AORDER.map(a => { const A = ACC[a], own = save.accOwned.includes(a), on = save.acc[A.slot] === a;
       const btn = own ? `<button class="btn" data-wear="${a}"${on ? ' style="background:#fff8e6"' : ''}>${on ? 'Take off' : 'Wear'}</button>` : A.lvl ? `<button class="btn" disabled>Christmas level ${A.lvl}</button>` : `<button class="btn" data-acc="${a}"${canPay(A.cost) ? '' : ' disabled'}>${canPay(A.cost) ? 'Buy' : 'Need more'}</button>`;
       return card(apics[a], A.name, '', own ? null : A.cost, btn); }).join(''); }
-  if (mallTab === 'birds') h = (BUNDLE.birds.some(k => save.birds.includes(k)) ? '' : card(pics.neonnya, 'Neon bundle', 'Neon Nya and Neon Nyko together, and you save 50 diamonds!', BUNDLE.cost, `<button class="btn" data-bundle="1"${canPay(BUNDLE.cost) ? '' : ' disabled'}>${canPay(BUNDLE.cost) ? 'Buy both' : 'Need more'}</button>`)) + Object.keys(SHOPBIRDS).map(k => { const own = save.birds.includes(k), c = SHOPBIRDS[k];
+  if (mallTab === 'birds') h = BUNDLES.map((B, i) => bundleOpen(B) ? card(pics[B.pic], B.name, B.sub, B.cost, `<button class="btn" data-bundle="${i}"${canPay(B.cost) ? '' : ' disabled'}>${canPay(B.cost) ? 'Buy both' : 'Need more'}</button>`) : '').join('') + Object.keys(SHOPBIRDS).map(k => { const own = save.birds.includes(k), c = SHOPBIRDS[k];
     return card(pics[k], SPECIES[k].name, SPECIES[k].power, own ? null : c, `<button class="btn" data-bird="${k}"${own || !canPay(c) ? ' disabled' : ''}>${own ? 'You have it' : canPay(c) ? 'Buy' : 'Need more'}</button>`); }).join('');
   $('mnote').textContent = note; $('mgrid').innerHTML = h;
 };
@@ -1407,7 +1580,7 @@ $('mgrid').addEventListener('click', e => { const d = e.target.dataset || {};
   if (d.egg && EGGS[d.egg]) startHatch(d.egg);
   else if (d.acc && ACC[d.acc] && !save.accOwned.includes(d.acc) && canPay(ACC[d.acc].cost)) { pay(ACC[d.acc].cost); save.accOwned.push(d.acc); save.acc[ACC[d.acc].slot] = d.acc; dress(curParts, cur, body, save.acc); store(); showCur(); ding(); renderMall(); }
   else if (d.wear && save.accOwned.includes(d.wear)) { const s = ACC[d.wear].slot; if (save.acc[s] === d.wear) delete save.acc[s]; else save.acc[s] = d.wear; dress(curParts, cur, body, save.acc); store(); renderMall(); }
-  else if (d.bundle && canPay(BUNDLE.cost) && !BUNDLE.birds.some(k => save.birds.includes(k))) { pay(BUNDLE.cost); save.birds.push(...BUNDLE.birds); store(); showCur(); ding(true); closeAll(); showReveal('neonnya'); toast('You got Neon Nya and Neon Nyko!', 4); }
+  else if (d.bundle && BUNDLES[d.bundle] && canPay(BUNDLES[d.bundle].cost) && bundleOpen(BUNDLES[d.bundle])) { const B = BUNDLES[d.bundle]; pay(B.cost); save.birds.push(...B.birds); store(); showCur(); ding(true); closeAll(); showReveal(B.pic); toast(B.got, 4); }
   else if (d.bird && SHOPBIRDS[d.bird] && !save.birds.includes(d.bird) && canPay(SHOPBIRDS[d.bird])) { pay(SHOPBIRDS[d.bird]); save.birds.push(d.bird); store(); showCur(); ding(true); closeAll(); showReveal(d.bird); }
 });
 const renderTasks = () => {
@@ -1483,7 +1656,10 @@ const openGift = () => { if (save.giftDay === today()) return; save.giftDay = to
 const updateCtx = busy => { let txt = '';
   if (!busy && nearNpc) { txt = 'Trade with this bird'; ctxAct = () => openTrade(nearNpc); }
   else if (!busy && save.giftDay !== today() && Math.hypot(pos.x + 12, pos.z + 9) < 5.5) { txt = "Open today's gift"; ctxAct = openGift; }
-  else if (!busy && place === 'w' && Math.hypot(pos.x - HOUSE.door[0], pos.z - HOUSE.door[1]) < 5) { txt = 'Go into my birdhouse'; ctxAct = () => goPlace('h'); }
+  else if (!busy && place === 'w' && Math.hypot(pos.x - HOUSE.door[0], pos.z - HOUSE.door[1]) < 5) { txt = 'Go into my birdhouse'; ctxAct = () => { visit = null; goPlace('h'); }; }
+  else if (!busy && place === 'w') { const N = NB.find(N => Math.hypot(pos.x - N.at[0], pos.z - N.at[1]) < 5.5);
+    if (N) { txt = `Visit ${N.name}'s house`; ctxAct = () => { visit = N; goPlace('h'); }; }
+    else { const [lx, lz] = toL(CAVE, pos.x, pos.z); if (lx > -6 && lx < 6 && lz > -18 && lz < -14.5 && pos.y < 5) { txt = save.realms.d ? 'Go to the Depths' : 'Type the secret code'; ctxAct = save.realms.d ? () => goPlace('d') : openKeypad; } } }
   if (txt) { if (ctxBtn.textContent !== txt) ctxBtn.textContent = txt; ctxBtn.style.display = 'block'; } else ctxBtn.style.display = 'none'; };
 // names in the bird book
 $('grid').addEventListener('click', e => { const d = e.target.dataset || {};
@@ -1514,7 +1690,7 @@ const upsertFriend = p => {
   if (!f) { if (friends.size >= 11) return; f = { g: new T.Group(), sig: '', n: num(d.n) ? d.n : 0, bubT: 0, flap: 0 }; f.g.position.set(clamp(d.x, -140, 140), clamp(d.y, 0, 45), clamp(d.z, -140, 140)); f.yaw = d.r; scene.add(f.g); friends.set(p.peer, f); }
   if (f.sig !== sig) { if (f.b) f.g.remove(f.b); f.sig = sig; f.spec = SPECIES[key]; f.b = new T.Group(); f.g.add(f.b); f.parts = f.spec.build(f.b); dress(f.parts, f.spec, f.b, acc); f.g.scale.setScalar(f.spec.scale);
     if (f.bub) f.g.remove(f.bub); f.bub = mkBub(f.g, f.spec); }
-  f.tx = clamp(d.x, -140, 140); f.ty = clamp(d.y, 0, 45); f.tz = clamp(d.z, -140, 140); f.tyaw = d.r; f.air = !!d.a; f.mv = !!d.m; f.fl = !!d.f; f.g.visible = !d.w;
+  f.tx = clamp(d.x, -140, 140); f.ty = clamp(d.y, 0, 45); f.tz = clamp(d.z, -140, 140); f.tyaw = d.r; f.air = !!d.a; f.mv = !!d.m; f.fl = !!d.f; f.g.visible = !d.w; const dg = d.g; f.gm = dg && typeof dg === 'object' && num(dg.i) && GAMES[dg.k] && (dg.s === 'l' || dg.s === 'p') ? { i: dg.i, k: dg.k, s: dg.s } : null; f.gj = num(d.gj) ? d.gj : 0; f.gs = num(d.gs) ? d.gs : 0;
   if (num(d.n) && d.n !== f.n) { f.n = d.n; const i = d.e | 0; if (i >= 0 && i < PHRASES.length) { f.bub.material.map = phraseTex[i]; f.bubT = 3.5; chirp(); } }
 };
 const leaveRoom = quiet => { if (roomOff) { try { roomOff(); } catch (e) {} } roomOff = null; if (room) room.leave().catch(() => {}); room = null; roomCode = ''; lastSent = '';
@@ -1554,7 +1730,7 @@ function friendsTick(dt, c) {
   const label = `Room ${roomCode.toUpperCase()}: ${friends.size + 1} ${friends.size ? 'birds' : 'bird'}`; if (roomPill.textContent !== label) roomPill.textContent = label;
   const now = performance.now();
   if (now - lastSend > 90) { lastSend = now; const r2 = v => Math.round(v * 100) / 100;
-    const pl = { x: r2(pos.x), y: r2(pos.y), z: r2(pos.z), r: r2(yaw), k: save.current, h: save.acc.head || '', fc: save.acc.face || '', nk: save.acc.neck || '', a: c.air ? 1 : 0, m: c.moving ? 1 : 0, f: c.fly ? 1 : 0, e: myEmote, n: emoteN, w: place === 'w' ? 0 : 1 };
+    const pl = { x: r2(pos.x), y: r2(pos.y), z: r2(pos.z), r: r2(yaw), k: save.current, h: save.acc.head || '', fc: save.acc.face || '', nk: save.acc.neck || '', a: c.air ? 1 : 0, m: c.moving ? 1 : 0, f: c.fly ? 1 : 0, e: myEmote, n: emoteN, w: place === 'w' ? 0 : 1, gj: game ? game.i : 0, gs: game ? game.score : 0, g: game && game.host && (game.s === 'l' || game.s === 'p') ? { i: game.i, k: game.k, s: game.s } : 0 };
     const s = JSON.stringify(pl); if (s !== lastSent) { lastSent = s; room.presence(pl).catch(() => {}); } }
   for (const f of friends.values()) {
     const k = Math.min(1, dt * 10); f.g.position.x += (f.tx - f.g.position.x) * k; f.g.position.y += (f.ty - f.g.position.y) * k; f.g.position.z += (f.tz - f.g.position.z) * k;
@@ -1575,13 +1751,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- my birdhouse and my pond (buttons and panels) ----------
 const placeBar = $('placeBar'), homeEl = $('homeUI'), pondEl = $('pondUI');
 let homeTab = 'furn', barFor = '';
-const goPlace = p => { place = p; vy = 0; closeAll(); clearInput();
-  if (p === 'h') { pos.set(HOUSE.x, 0, HOUSE.z + 3); toast('Welcome home! Tap Furniture or Paint to make it yours.', 4); }
-  else if (p === 'p') { pos.set(POND.x, 0, POND.z + 11); toast(save.pets.length ? 'Walk up to a pet with a coin over its head to collect.' : 'Welcome to your pond! Tap Pond pets to get a frog or duck egg.', 4.5); }
-  else pos.set(10.5, 0, 12.2);
-  yaw = camYaw = Math.PI; camPos.set(pos.x, 5, pos.z + 9); };
-const renderBar = () => { barFor = place; placeBar.innerHTML = place === 'h' ? '<button class="btn" data-go="furn">Furniture</button><button class="btn" data-go="paint">Paint</button><button class="btn" data-go="p">Go to my pond</button><button class="btn" data-go="w">Plaza</button>'
-  : '<button class="btn" data-go="pets">Pond pets</button><button class="btn" data-go="h">My birdhouse</button><button class="btn" data-go="w">Plaza</button>'; };
+const barKey = () => place + (visit ? visit.name : '');
+const goPlace = p => { finishPondHatch(); place = p; vy = 0; closeAll(); clearInput(); const Q = REALMS[p]; if (p !== 'h' && p !== 'p') { if (visit && p === 'w') { const [ax, az] = visit.at, d = Math.hypot(ax, az); pos.set(ax - ax / d * 4.6, 0, az - az / d * 4.6); } else if (!Q) pos.set(10.5, 0, 12.2); visit = null; }
+  if (p === 'h') { if (visit && !save.met[visit.name]) { save.met[visit.name] = 1; store(); } pos.set(HOUSE.x, 0, HOUSE.z + 3); toast(visit ? `Welcome to ${visit.name}'s house! Walk up to say hi.` : 'Welcome home! Tap Furniture or Paint to make it yours.', 4); }
+  else if (p === 'p') { pos.set(POND.x, 0, POND.z + 11); toast(visit ? `This is ${visit.name}'s pond. Look at their pets!` : save.pets.length ? 'Walk up to a pet with a coin over its head to collect.' : 'Welcome to your pond! Tap Pond pets to get a frog or duck egg.', 4.5); }
+  else if (Q) { pos.set(Q.x, 0, Q.z + Q.r - 12); toast(Q.hi, 4.5); if (!save.realms[p]) { save.realms[p] = 1; addXP(60); store(); } }
+  syncVisit(); yaw = camYaw = Math.PI; camPos.set(pos.x, 5, pos.z + 9); };
+const renderBar = () => { barFor = barKey(); const B = (go, txt) => `<button class="btn" data-go="${go}">${txt}</button>`;
+  placeBar.innerHTML = REALMS[place] ? B('w', 'Leave ' + REALMS[place].name) : visit ? (place === 'h' ? B('p', `See ${visit.name}'s pond`) : B('h', `${visit.name}'s house`)) + B('w', 'Back to the plaza')
+  : place === 'h' ? B('furn', 'Furniture') + B('paint', 'Paint') + B('p', 'Go to my pond') + B('w', 'Plaza') : B('pets', 'Pond pets') + B('h', 'My birdhouse') + B('w', 'Plaza'); };
 const renderHome = () => {
   $('htitle').textContent = homeTab === 'furn' ? 'Furniture' : 'Paint your house';
   if (homeTab === 'furn') { $('hnote').textContent = `You have ${save.coins} coins. Stand where you want it, then buy. Pictures hang on the back wall.`;
@@ -1598,7 +1776,7 @@ placeBar.addEventListener('click', e => { const a = e.target.dataset && e.target
 $('hgrid').addEventListener('click', e => { const d = e.target.dataset || {};
   if (d.wall && WALLC[d.wall]) { save.house.wall = d.wall; wallMat.color.set(WALLC[d.wall]); store(); renderHome(); }
   else if (d.floor && FLOORC[d.floor]) { save.house.floor = d.floor; floorMat.color.set(FLOORC[d.floor]); store(); renderHome(); }
-  else if (d.furn && FURN[d.furn] && save.coins >= FURN[d.furn].price && place === 'h') { const it = FURN[d.furn];
+  else if (d.furn && FURN[d.furn] && save.coins >= FURN[d.furn].price && place === 'h' && !visit) { const it = FURN[d.furn];
     if (save.house.items.length >= 30) { $('hnote').textContent = 'Your house is full! Take something back first.'; return; }
     const lim = (v, c, h) => clamp(v, c - h + 0.9, c + h - 0.9); let o;
     if (it.wall) o = { k: d.furn, x: lim(pos.x, HOUSE.x, HOUSE.hw), z: HOUSE.z - HOUSE.hd + 0.06, ry: 0 };
@@ -1609,23 +1787,29 @@ $('undoFurn').addEventListener('click', () => { const d = save.house.items.pop()
 const collectPet = o => { const n = Math.floor(petReady(o.p)); if (n < 1) return 0; save.coins += n; o.p.last = Date.now(); return n; };
 function renderPond() {
   const total = petObjs.reduce((a, o) => a + Math.floor(petReady(o.p)), 0), full = save.pets.length >= PETMAX;
-  $('pnote').textContent = `You have ${save.coins} coins. Pets make coins all the time, even when you are away (they can hold one hour of coins).` + (full ? ' Your pond is full!' : '');
-  $('pgrid').innerHTML = ['frog', 'duck'].map(k => { const P = PETS[k], ok = save.coins >= P.egg && !full; return card(fpics[k], P.name + ' egg', `Makes ${P.rate} coin${P.rate > 1 ? 's' : ''} a minute. Upgrade it to make more.`, { c: P.egg }, `<button class="btn" data-pet="${k}"${ok ? '' : ' disabled'}>${full ? 'Pond is full' : ok ? 'Buy' : 'Need more'}</button>`); }).join('');
+  $('pnote').textContent = `You have ${save.coins} coins. Every egg hatches in a surprise color! Pets make coins all the time, even when you are away (they can hold one hour of coins).` + (full ? ' Your pond is full!' : '');
+  $('pgrid').innerHTML = ['frog', 'duck'].map(k => { const P = PETS[k], ok = save.coins >= P.egg && !full; return card(fpics[k], P.name + ' egg', `Surprise color! Makes ${P.rate} coin${P.rate > 1 ? 's' : ''} a minute. Upgrade it to make more.`, { c: P.egg }, `<button class="btn" data-pet="${k}"${ok ? '' : ' disabled'}>${full ? 'Pond is full' : ok ? 'Buy' : 'Need more'}</button>`); }).join('') + '<div class="card wide" style="text-align:left;font-size:14px;font-weight:600"><b>Colors you can hatch</b>' + TIER.map((n, i) => `<div><b style="display:inline;font-size:14px">${n}${i ? ' (makes x' + PMULT[i] + ' coins)' : ''}:</b> ${Object.values(PAL).filter(c => c.t === i).map(c => c.n).join(', ')}</div>`).join('') + '<div><b style="display:inline;font-size:14px">Lucky effects:</b> ' + Object.values(PFX).map(f => f[0]).join(', ') + '</div></div>';
   $('plist').innerHTML = save.pets.map((p, i) => { const P = PETS[p.k], cost = P.up * p.lvl, max = p.lvl >= PETLVL;
-    return `<div class="trow"><div><b>${P.name}, level ${p.lvl}</b><span>Makes ${petRate(p)} coins a minute.${max ? ' Top level!' : ''}</span></div>${max ? '' : `<button class="btn" data-up="${i}"${save.coins >= cost ? '' : ' disabled'}>Upgrade (${cost})</button>`}</div>`; }).join('');
+    return `<div class="trow"><div><b>${petTitle(p)}, level ${p.lvl}</b><span>${PAL[p.pal] ? TIER[PAL[p.pal].t] + '. ' : ''}${petFx(p).length ? petFx(p).join(', ') + '. ' : ''}Makes ${petRate(p)} coins a minute.${max ? ' Top level!' : ''}</span></div><button class="btn" data-bud="${i}" style="background:#fff8e6">${p.buddy ? 'Stay here' : 'Follow me'}</button>${max ? '' : `<button class="btn" data-up="${i}"${save.coins >= cost ? '' : ' disabled'}>Upgrade (${cost})</button>`}</div>`; }).join('');
   $('collectAll').textContent = `Collect all coins (${total})`; $('collectAll').disabled = total < 1;
 }
-$('pgrid').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.pet, P = PETS[k]; if (!P || save.coins < P.egg || save.pets.length >= PETMAX) return;
-  save.coins -= P.egg; const p = { k, lvl: 1, last: Date.now() }; save.pets.push(p); spawnPet(p); addXP(30); store(); showCur(); ding(true); closeAll(); toast(`Your ${P.name.toLowerCase()} egg hatched! Look, it's in your pond.`, 4); });
-$('plist').addEventListener('click', e => { const i = e.target.dataset && e.target.dataset.up; if (i === undefined) return; const p = save.pets[+i]; if (!p || p.lvl >= PETLVL) return; const cost = PETS[p.k].up * p.lvl; if (save.coins < cost) return;
+$('pgrid').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.pet, P = PETS[k]; if (!P || save.coins < P.egg || save.pets.length >= PETMAX || visit || pondHatch || place !== 'p') return;
+  save.coins -= P.egg; const p = Object.assign({ k, lvl: 1, last: Date.now() }, rollPet()); save.pets.push(p); addXP(30); store(); showCur(); ding(); closeAll(); startPondHatch(p); toast('Your egg is wobbling... what color will it be?', 2.5); });
+$('plist').addEventListener('click', e => { const bi = e.target.dataset && e.target.dataset.bud; if (bi !== undefined && save.pets[+bi]) { const q = save.pets[+bi], on = !q.buddy; save.pets.forEach(x => { delete x.buddy; }); if (on) q.buddy = true; store(); setBuddy(); renderPond(); if (on) { closeAll(); toast(`Your ${petTitle(q).toLowerCase()} will follow you everywhere now!`, 3.5); } return; }
+  const i = e.target.dataset && e.target.dataset.up; if (i === undefined) return; const p = save.pets[+i]; if (!p || p.lvl >= PETLVL) return; const cost = PETS[p.k].up * p.lvl; if (save.coins < cost) return;
   const o = petObjs.find(q => q.p === p); if (o) collectPet(o); save.coins -= cost; p.lvl++; store(); showCur(); ding(); renderPond(); });
 $('collectAll').addEventListener('click', () => { let n = 0; petObjs.forEach(o => { n += collectPet(o); }); if (n) { store(); showCur(); ding(true); } renderPond(); });
 function homeTick(dt, busy) {
-  const show = place !== 'w' && !busy; placeBar.style.display = show ? 'flex' : 'none'; if (show && barFor !== place) renderBar();
+  const show = place !== 'w' && !busy; placeBar.style.display = show ? 'flex' : 'none'; if (show && barFor !== barKey()) renderBar();
   if (place !== 'p') return;
-  for (const o of petObjs) {
+  if (pondHatch) { const e = t - pondHatch.t0, g = pondHatch.g; g.rotation.z = Math.sin(e * (8 + e * 10)) * 0.35 * Math.min(1, e); g.position.y = e > 1.6 ? Math.abs(Math.sin(e * 20)) * 0.25 : 0; if (e > 2.6) finishPondHatch(); }
+  for (const tr of ptrail) if (tr.life > 0) { tr.life -= dt; tr.m.material.opacity = Math.max(0, tr.life / 4) * 0.9; if (tr.life <= 0) tr.m.visible = false; }
+  for (const o of (visit ? visit.petObjs : petObjs)) {
+    if (o.sp) o.sp.forEach((s, i) => { const a = t * 1.5 + i * 1.57 + o.ph, k = 0.5 + 0.5 * Math.sin(t * 6 + i * 2 + o.ph); s.position.set(Math.cos(a) * 0.6, 0.5 + Math.sin(t * 2 + i) * 0.3, Math.sin(a) * 0.6); s.scale.setScalar(0.12 + 0.22 * k); });
+    if (o.aur) o.aur.forEach(m => { m.color.setHSL(0.45 + 0.2 * Math.sin(t * 0.9 + o.ph), 0.75, 0.6); });
+    if (o.rb) { o.td += dt; if (o.td > 0.12 && Math.abs(o.g.position.x - o.lx) + Math.abs(o.g.position.z - o.lz) > 0.3) { o.td = 0; o.lx = o.g.position.x; o.lz = o.g.position.z; const tr = ptrail[ptI++ % ptrail.length]; tr.m.position.set(o.lx, 0.09, o.lz); tr.m.material.color.set(RB[ptI % 6]); tr.life = 4; tr.m.visible = true; } }
     const g = o.g, frog = o.p.k === 'frog'; g.scale.setScalar(1 + (o.p.lvl - 1) * 0.12);
-    const ready = petReady(o.p); o.coin.visible = ready >= 1; o.coin.position.y = (frog ? 1.1 : 1.6) + Math.sin(t * 3 + o.yaw) * 0.08;
+    const ready = visit ? 0 : petReady(o.p); o.coin.visible = ready >= 1; o.coin.position.y = (frog ? 1.1 : 1.6) + Math.sin(t * 3 + o.yaw) * 0.08;
     if (ready >= 1 && !busy && Math.hypot(pos.x - g.position.x, pos.z - g.position.z) < 1.8 && pos.y < 2) { const n = collectPet(o); if (n) { store(); showCur(); ding(); toast(`+${n} coins from your ${PETS[o.p.k].name.toLowerCase()}!`, 2.5); } }
     const dx = o.tx - g.position.x, dz = o.tz - g.position.z, d = Math.hypot(dx, dz);
     const pick = () => { const a = Math.random() * 6.283, r = (frog ? 2 : 0.5) + Math.random() * (frog ? 10 : 12); o.tx = POND.x + Math.cos(a) * r; o.tz = POND.z + Math.sin(a) * r; };
@@ -1643,8 +1827,125 @@ function homeTick(dt, busy) {
     g.rotation.y = o.yaw;
   }
 }
+// ---------- realms: portals, chests, code, neighbors ----------
+const realmSky = () => { const Q = REALMS[place]; if (Q) { scene.background.set(Q.bg); scene.fog.color.set(Q.bg); scene.fog.near = Q.fog[0]; scene.fog.far = Q.fog[1]; hemi.intensity = Q.hemi; sun.intensity = Q.sun; } else if (scene.fog.near !== 60) { scene.fog.near = 60; scene.fog.far = 170; } };
+function realmTick(dt, busy) {
+  buddyTick(dt);
+  for (const p of portals) { const on = p.from === place && (!p.night || sky.n > 0.5); p.g.visible = on; if (!on) continue; p.in1.material.opacity = 0.4 + Math.sin(t * 3) * 0.15; p.g.scale.setScalar(1 + Math.sin(t * 2.5) * 0.05);
+    if (!busy && Math.hypot(pos.x - p.x, pos.y + 0.7 - p.y, pos.z - p.z) < 1.7) { goPlace(p.to); return; } }
+  for (const c of chests) if (c.k === place && !save.chest[c.k] && !busy && Math.hypot(pos.x - c.x, pos.z - c.z) < 2.3 && pos.y < 2) { save.chest[c.k] = 1; c.lid.rotation.x = -1.2; save.diamonds += 15; save.coins += 100; addXP(80); store(); showCur(); ding(true); toast('You opened the realm treasure chest! +15 diamonds and +100 coins!', 5); }
+  for (const s of codeSpots) if (!save.code[s.i] && s.pl === place && (s.pl !== 'h' || visit === s.nb) && Math.hypot(pos.x - s.x, pos.z - s.z) < 2.6 && Math.abs(pos.y - s.y) < 4) { save.code[s.i] = 1; store(); ding(true); toast(`You found part ${s.i + 1} of the secret code: ${CODEP[s.i]}! The keypad will remember it.`, 5); }
+  for (const [k, f] of realmAnim) if (k === place) f(dt);
+  if (visit && place === 'h') { const h = visit.host.position, near = Math.hypot(pos.x - h.x, pos.z - h.z) < 5; visit.bub.visible = near; visit.host.rotation.y += wrap(Math.atan2(pos.x - h.x, pos.z - h.z) - visit.host.rotation.y) * Math.min(1, dt * 4); visit.parts.head.rotation.x = Math.max(0, Math.sin(t * 1.7) * 3 - 2.6) * 0.6; }
+}
+// keypad for the Depths
+let typed = '', kmsg = '';
+const keypadEl = $('keypad');
+const renderKeypad = () => { $('knote').textContent = kmsg || 'Type the 8 number code to open the door. Parts you found: ' + CODEP.map((p, i) => save.code[i] ? p : '??').join(' ');
+  $('kdisp').textContent = typed; $('kpad').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0', 'ok'].map(k => `<button class="btn" data-k="${k}"${k === 'ok' ? ' style="background:#9be28a"' : k === 'x' ? ' style="background:#fff8e6"' : ''}>${k === 'x' ? '⌫' : k === 'ok' ? 'OK' : k}</button>`).join(''); };
+const pressKey = k => { if (k === 'x') typed = typed.slice(0, -1); else if (k === 'ok') { if (typed === CODE) { typed = ''; kmsg = ''; goPlace('d'); toast('The door opens... welcome to the Depths!', 4.5); return; } kmsg = 'That is not the code. Keep looking for the hidden numbers!'; typed = ''; } else if (typed.length < 8) { typed += k; kmsg = ''; } renderKeypad(); };
+$('kpad').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k) pressKey(k); });
+addEventListener('keydown', e => { if (keypadEl.style.display !== 'flex') return; if (/^[0-9]$/.test(e.key)) pressKey(e.key); else if (e.key === 'Backspace') pressKey('x'); else if (e.key === 'Enter') pressKey('ok'); });
+const openKeypad = () => { typed = ''; kmsg = ''; clearInput(); renderKeypad(); keypadEl.style.display = 'flex'; };
+// ---------- Game Host ----------
+const GAMES = [{ name: 'Star Dash', how: 'Grab the most stars in 60 seconds!', unit: 'stars', n: 30 }, { name: 'Ring Race', how: 'Fly through the glowing rings in order. The fastest bird wins!', unit: 'rings', n: 12, race: true },
+  { name: 'Coin Rush', how: 'Grab game coins as fast as you can. They keep popping back! Shiny gold ones are worth 3.', unit: 'points', n: 22 }, { name: 'Hide and Seek', how: 'Find the 8 baby birds hiding behind things in the plaza!', unit: 'birds', n: 8, race: true }];
+const BOTN = ['Coco', 'Mango', 'Pebble'], GT = 60;
+let game = null, declined = 0, gameItems = [], heat = '';
+const gameEl = $('gameUI'), ghudEl = $('gameHud'), invEl = $('invite');
+const starGeo = new T.OctahedronGeometry(0.6), ringGeo = new T.TorusGeometry(1.9, 0.17, 8, 26);
+const clearItems = () => { gameItems.forEach(o => scene.remove(o.m)); gameItems = []; };
+const freeSpot = R => { let x, z, tries = 0; do { const a = R() * 6.283, d = 5 + R() * 42; x = Math.cos(a) * d; z = Math.sin(a) * d; } while (blockedAt(x, z) && ++tries < 8); return [x, z]; };
+const buildItems = () => { clearItems(); const R = rngFrom(game.i), G = GAMES[game.k];
+  if (game.k === 0) for (let n = 0; n < G.n; n++) { const [x, z] = freeSpot(R);
+    const hy = 4 + R() * 6, y = cur.canFly && n % 3 === 0 ? hy : 1.1; const m = new T.Mesh(starGeo, new T.MeshLambertMaterial({ color: '#ffe14a', emissive: '#ffb300', emissiveIntensity: 0.8, flatShading: true })); m.position.set(x, y, z); m.scale.y = 1.3; scene.add(m); gameItems.push({ m, y, w: 1 }); }
+  else if (game.k === 1) { let a = R() * 6.283, px = 0, pz = 0; for (let n = 0; n < G.n; n++) { a += 0.5 + R() * 0.6; const d = 14 + R() * 24, hy = 3.5 + R() * 8, x = Math.cos(a) * d, z = Math.sin(a) * d, y = cur.canFly ? hy : 1.4;
+      const m = new T.Mesh(ringGeo, new T.MeshLambertMaterial({ color: '#7af0ff', emissive: '#22c8ff', emissiveIntensity: 0.4, transparent: true, opacity: 0.4 })); m.position.set(x, y, z); m.lookAt(px, y, pz); scene.add(m); gameItems.push({ m, y }); px = x; pz = z; } }
+  else if (game.k === 2) for (let n = 0; n < G.n; n++) { const [x, z] = freeSpot(R), big = n % 5 === 0, hy = 4 + R() * 5, y = cur.canFly && n % 4 === 1 ? hy : 1.1;
+    const m = new T.Mesh(coinGeo, new T.MeshLambertMaterial(big ? { color: '#ffd700', emissive: '#ff9a00', emissiveIntensity: 0.9 } : { color: '#7af0ff', emissive: '#22a8ff', emissiveIntensity: 0.6 })); m.rotation.x = Math.PI / 2; m.scale.setScalar(big ? 1.9 : 1.3); m.position.set(x, y, z); scene.add(m); gameItems.push({ m, y, w: big ? 3 : 1, back: 0 }); }
+  else { const cs = colliders.filter(c => { const d = Math.hypot(c.x, c.z); return d > 7 && d < 50 && c.r > 0.3 && c.r < 4; }).map(c => [R(), c]).sort((a, b) => a[0] - b[0]).slice(0, G.n), KS = ['sparrow', 'robin', 'bluejay', 'cardinal'];
+    while (cs.length < G.n) { const [x, z] = freeSpot(R); cs.push([0, { x, z, r: -0.9 }]); }
+    cs.forEach(([_, c], n) => { const d = Math.hypot(c.x, c.z) || 1, x = c.x + c.x / d * (c.r + 0.9), z = c.z + c.z / d * (c.r + 0.9), sp = SPECIES[KS[n % 4]], m = new T.Group(), parts = sp.build(m);
+      parts.wings.forEach(w => { w.rotation.z = -w.userData.s * sp.fold; w.rotation.y = w.userData.s * 0.12; }); m.scale.setScalar(0.5); m.position.set(x, 0, z); m.rotation.y = Math.atan2(-x, -z); scene.add(m); gameItems.push({ m, y: 0, ph: n }); }); }
+};
+const joinedF = () => game ? [...friends.values()].filter(f => f.gj === game.i) : [];
+const botScore = (b, e, fin) => { const r = rngFrom(game.i * 31 + b * 7 + 1)(), el = fin ? GT : Math.max(0, Math.min(GT, e - 3)), G = GAMES[game.k];
+  if (game.k === 0) return Math.min(G.n, Math.floor((0.2 + r * 0.22) * el)); if (game.k === 2) return Math.floor((0.22 + r * 0.25) * el);
+  const pace = game.k === 1 ? 3.6 + r * 2.4 : 5 + r * 4.5; if (pace * G.n <= el) return G.n * 1000 + Math.floor((GT - pace * G.n) * 10); return Math.min(G.n - 1, Math.floor(el / pace)) * 1000; };
+const showScore = s => { const G = GAMES[game.k]; return !G.race ? String(s) : s >= G.n * 1000 ? `${(GT - (s % 1000) / 10).toFixed(1)}s` : `${Math.floor(s / 1000)}/${G.n}`; };
+const longScore = s => { const G = GAMES[game.k]; return !G.race ? `${s} ${G.unit}` : s >= G.n * 1000 ? 'Finished in ' + showScore(s) : `${Math.floor(s / 1000)} ${G.unit}`; };
+const board = (e, fin) => { const rows = [{ n: 'You', s: game.score, me: true }]; joinedF().forEach(f => rows.push({ n: 'Friend ' + f.spec.name, s: f.gs })); for (let b = 0; b < (game.nbots || 0); b++) rows.push({ n: BOTN[b], s: botScore(b, e, fin) }); return rows.sort((a, b) => b.s - a.s || (a.me ? -1 : 1)); };
+const startPlay = () => { game.s = 'p'; game.t0 = t; game.score = 0; game.next = 0; game.nbots = Math.max(0, 3 - joinedF().length); closeAll(); if (place !== 'w') goPlace('w'); buildItems(); toast(GAMES[game.k].how, 4); };
+const hostGame = k => { if (game || hatch) return; game = { i: 1 + Math.floor(Math.random() * 1e6), k, host: true, s: 'l', t0: t, score: 0 }; if (!room || !friends.size) startPlay(); else renderGame(); };
+const quitGame = () => { game = null; clearItems(); arrow.visible = false; };
+const finishGame = () => { const rows = board(GT + 3, true), rank = rows.findIndex(r => r.me) + 1, c = rank === 1 ? 60 : 20, d = rank === 1 ? 2 : 0; save.coins += c; save.diamonds += d; addXP(40); store(); showCur(); ding(rank === 1);
+  game.s = 'r'; game.rank = rank; game.prize = `${c} coins` + (d ? ` and ${d} diamonds` : ''); game.tick = -1; clearInput(); renderGame(); gameEl.style.display = 'flex'; };
+function renderGame() {
+  const G = game && GAMES[game.k];
+  if (!game) { $('gtitle').textContent = 'Game Host'; $('gnote').textContent = room ? 'Pick a game to host. Friends in your room get an invite and can choose to join. Empty spots are filled with computer birds.' : 'Pick a game to host! You will play with computer birds. Join a friends room first to invite friends.';
+    $('gbody').innerHTML = GAMES.map((g, i) => `<div class="trow"><div><b>${g.name}</b><span>${g.how}</span></div><button class="btn" data-host="${i}">Host</button></div>`).join(''); }
+  else if (game.s === 'l') { const n = joinedF().length, left = Math.max(0, Math.ceil(15 - (t - game.t0))); $('gtitle').textContent = G.name; $('gnote').textContent = game.host ? `Waiting for friends to join. ${n} joined so far. Starting in ${left}...` : 'You joined! Waiting for the host to start...';
+    $('gbody').innerHTML = `<div class="rowb">${game.host ? '<button class="btn" data-g="start">Start now</button>' : ''}<button class="btn" data-g="quit" style="background:#fff8e6">${game.host ? 'Cancel game' : 'Leave game'}</button></div>`; }
+  else if (game.s === 'r') { const rows = board(GT + 3, true); $('gtitle').textContent = game.rank === 1 ? 'You won!' : G.name + ' results'; $('gnote').textContent = `You came in place ${game.rank} and got ${game.prize}!`;
+    $('gbody').innerHTML = rows.map((r, i) => `<div class="trow"${r.me ? ' style="background:#ffe98a"' : ''}><div><b>${i + 1}. ${r.n}</b><span>${longScore(r.s)}</span></div></div>`).join(''); }
+  else { $('gtitle').textContent = G.name; $('gnote').textContent = 'The game is on! ' + G.how; $('gbody').innerHTML = '<div class="rowb"><button class="btn" data-g="quit" style="background:#fff8e6">Quit game</button></div>'; }
+}
+$('gameBtn').addEventListener('click', () => { if (hatch) return; clearInput(); renderGame(); gameEl.style.display = 'flex'; });
+$('gbody').addEventListener('click', e => { const d = e.target.dataset || {}; if (d.host !== undefined) hostGame(+d.host); else if (d.g === 'start' && game && game.host && game.s === 'l') startPlay(); else if (d.g === 'quit') { quitGame(); renderGame(); } });
+invEl.addEventListener('click', e => { const a = e.target.dataset && e.target.dataset.inv; if (!a) return; const id = invEl.dataset.p, f = friends.get(id);
+  if (a === 'no') declined = +invEl.dataset.i; else if (!game && f && f.gm && f.gm.s === 'l') game = { i: f.gm.i, k: f.gm.k, host: false, hp: id, s: 'l', t0: t, score: 0 }; invEl.style.display = 'none'; });
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function gameTick(dt, busy) {
+  let inv = null;
+  if (!game && room) for (const [id, f] of friends) if (f.gm && f.gm.s === 'l' && f.gm.i !== declined) { inv = [id, f]; break; }
+  if (inv) { if (invEl.dataset.i !== String(inv[1].gm.i)) { invEl.dataset.i = inv[1].gm.i; invEl.dataset.p = inv[0]; $('invTxt').textContent = `Your friend the ${inv[1].spec.name} is hosting ${GAMES[inv[1].gm.k].name}! Want to play?`; ding(); } invEl.style.display = hatch ? 'none' : 'flex'; }
+  else if (invEl.style.display !== 'none') { invEl.style.display = 'none'; invEl.dataset.i = ''; }
+  let hud = '';
+  if (game) { const e = t - game.t0, G = GAMES[game.k];
+    if (game.s === 'l') {
+      if (game.host) { if (e > 15 || !room) { startPlay(); return; } hud = `${G.name} starts in ${Math.ceil(15 - e)}. Friends joined: ${joinedF().length}`; }
+      else { const f = friends.get(game.hp); if (!f || !f.gm || f.gm.i !== game.i) { quitGame(); toast('The game was called off.'); return; } if (f.gm.s === 'p') { startPlay(); return; } hud = `${G.name}: waiting for the host to start...`; }
+      if (gameEl.style.display === 'flex' && Math.floor(e) !== game.tick) { game.tick = Math.floor(e); renderGame(); }
+    } else if (game.s === 'p') { const left = GT + 3 - e;
+      if (e < 3) hud = `${G.name} starts in ${Math.ceil(3 - e)}...`;
+      else { const px = pos.x, py = pos.y + 0.7, pz = pos.z;
+        if (!G.race) { for (const o of gameItems) { if (o.back) { if (t > o.back) { o.back = 0; const [x, z] = freeSpot(Math.random); o.m.position.set(x, o.y, z); o.m.visible = true; } continue; } if (o.got) continue;
+            if (game.k === 0) o.m.rotation.y += dt * 3; else o.m.rotation.z += dt * 4; o.m.position.y = o.y + Math.sin(t * 2.5 + o.m.position.x) * 0.2; const p = o.m.position;
+            if (!busy && (p.x - px) ** 2 + (p.y - py) ** 2 + (p.z - pz) ** 2 < 2.6) { if (game.k === 0) o.got = true; else o.back = t + 2.5; o.m.visible = false; game.score += o.w; ding(o.w > 1); } } }
+        else if (game.k === 3) { let best = 1e9; for (const o of gameItems) { if (o.got) continue; const p = o.m.position, d = Math.hypot(p.x - px, p.z - pz); p.y = Math.abs(Math.sin(t * 3 + o.ph)) * 0.1; best = Math.min(best, d);
+            if (!busy && d < 2 && pos.y < 3) { o.got = true; o.m.visible = false; game.next++; game.score = game.next * 1000 + (game.next >= G.n ? Math.floor(Math.max(0, left) * 10) : 0); chirp(); ding(game.next >= G.n); } }
+          heat = best < 6 ? 'Very warm!' : best < 14 ? 'Warm' : best < 26 ? 'Cool' : 'Cold'; }
+        else { gameItems.forEach((o, n) => { const nx = n === game.next; o.m.visible = n >= game.next; o.m.material.opacity = nx ? 1 : 0.3; o.m.material.emissiveIntensity = nx ? 0.9 + Math.sin(t * 8) * 0.3 : 0.3; o.m.scale.setScalar(nx ? 1 + Math.sin(t * 6) * 0.06 : 1); });
+          const o = gameItems[game.next]; if (o) { const p = o.m.position; arrow.visible = true; arrow.position.set(px, pos.y + 2.5, pz); arrow.lookAt(p);
+            if (!busy && Math.hypot(p.x - px, p.y - py, p.z - pz) < 2.1) { game.next++; game.score = game.next * 1000 + (game.next >= G.n ? Math.floor(Math.max(0, left) * 10) : 0); ding(game.next >= G.n); } } }
+        hud = `${G.name} ${mmss(left)} | ` + board(e).map(r => `${r.n} ${showScore(r.s)}`).join(' · ') + (game.k === 3 ? ' | ' + heat : ''); }
+      if (left <= 0 || (G.race && game.next >= G.n)) { game.s = 'e'; game.t0 = t; clearItems(); arrow.visible = false; }
+    } else if (game.s === 'e') { hud = G.race && game.next >= G.n ? 'You finished!' : 'Time is up!'; if (e > 1.2) finishGame(); }
+    else if (game.s === 'r') { if (gameEl.style.display !== 'flex') { quitGame(); } else if (Math.floor(e) !== game.tick) { game.tick = Math.floor(e); renderGame(); } }
+  }
+  if (hud) { if (ghudEl.textContent !== hud) ghudEl.textContent = hud; ghudEl.style.display = 'block'; } else if (ghudEl.style.display !== 'none') ghudEl.style.display = 'none';
+}
+// ---------- pet buddy and journal ----------
+let buddy = null;
+if (!save.met || typeof save.met !== 'object') save.met = {};
+const setBuddy = () => { if (buddy) { scene.remove(buddy.g); buddy = null; } const p = save.pets.find(p => p.buddy); if (!p) return; const g = new T.Group(), b = new T.Group(); g.add(b); buildPet(p.k, b, p.pal, p.fx || []); g.scale.setScalar(0.9); g.position.copy(pos); scene.add(g); buddy = { g, b, p, aur: b.userData.aur, hop: 0 }; };
+function buddyTick(dt) { if (!buddy) return; const g = buddy.g; g.visible = !(place === 'p' && !visit) && !hatch;
+  const tx = pos.x - Math.sin(yaw) * 1.5 + Math.cos(yaw) * 0.8, tz = pos.z - Math.cos(yaw) * 1.5 - Math.sin(yaw) * 0.8, dx = tx - g.position.x, dz = tz - g.position.z, d = Math.hypot(dx, dz);
+  if (d > 25) g.position.set(tx, pos.y, tz); else if (d > 0.35) { const k = Math.min(1, dt * 4); g.position.x += dx * k; g.position.z += dz * k; g.rotation.y += wrap(Math.atan2(dx, dz) - g.rotation.y) * Math.min(1, dt * 8); buddy.hop += dt * 9; }
+  g.position.y += (pos.y - g.position.y) * Math.min(1, dt * 4); buddy.b.position.y = d > 0.35 ? Math.abs(Math.sin(buddy.hop)) * (buddy.p.k === 'frog' ? 0.45 : 0.1) : 0;
+  if (buddy.aur) buddy.aur.forEach(m => { m.color.setHSL(0.45 + 0.2 * Math.sin(t * 0.9), 0.75, 0.6); }); }
+setBuddy();
+const journalEl = $('journal');
+const renderJournal = () => { const HINT = { d: 'Hint: there is a door at the back of the waterfall cave.', c: 'Hint: Coco the owl knows about this one.', s: 'Hint: Mango the toucan knows about this one.' }, cap = s => s.replace('the ', 'The ');
+  const row = (a, b, on) => `<div class="trow"${on ? ' style="background:#e6ffd9"' : ''}><div><b>${a}</b><span>${b}</span></div></div>`, nf = Object.keys(REALMS).filter(k => save.realms[k]).length;
+  $('jnote').textContent = `Realms found: ${nf} of 3. Treasure chests opened: ${Object.keys(REALMS).filter(k => save.chest[k]).length} of 3.`;
+  $('jbody').innerHTML = Object.keys(REALMS).map(k => save.realms[k] ? row(cap(REALMS[k].name), save.chest[k] ? 'Found! Treasure chest opened.' : 'Found! The treasure chest is still waiting.', true) : row('???', HINT[k])).join('')
+    + row('Secret code parts', CODEP.map((p, i) => save.code[i] ? p : '??').join(' '), save.code.every(Boolean))
+    + row('Neighbors visited', NB.map(N => N.name + (save.met[N.name] ? ' ✓' : ' ?')).join(', '), NB.every(N => save.met[N.name])); };
+$('journalBtn').addEventListener('click', () => { if (hatch) return; clearInput(); renderJournal(); journalEl.style.display = 'flex'; });
 const placeClamp = () => {
   if (place === 'h') { pos.x = clamp(pos.x, HOUSE.x - HOUSE.hw + 0.6, HOUSE.x + HOUSE.hw - 0.6); pos.z = clamp(pos.z, HOUSE.z - HOUSE.hd + 0.6, HOUSE.z + HOUSE.hd - 0.6); if (pos.y > 3) { pos.y = 3; vy = Math.min(vy, 0); } }
+  else if (REALMS[place]) { const Q = REALMS[place], dx = pos.x - Q.x, dz = pos.z - Q.z, d = Math.hypot(dx, dz); if (d > Q.r) { pos.x = Q.x + dx / d * Q.r; pos.z = Q.z + dz / d * Q.r; } if (pos.y > Q.ceil) { pos.y = Q.ceil; vy = Math.min(vy, 0); } }
   else { const dx = pos.x - POND.x, dz = pos.z - POND.z, d = Math.hypot(dx, dz); if (d > POND.r) { pos.x = POND.x + dx / d * POND.r; pos.z = POND.z + dz / d * POND.r; } if (pos.y > 12) { pos.y = 12; vy = Math.min(vy, 0); } }
 };
 const regions = [[0, 0, 55], ...areas.map(a => [a.cx, a.cz, 30])];
@@ -1732,7 +2033,7 @@ function step(dt) {
   const enterIgloo = !!inIgloo && inIgloo !== wasIgloo, enterCave = inCave && !wasCave;
   wasMaze = inMaze; wasCave = inCave; wasIgloo = inIgloo;
   animated.forEach(f => f(dt));
-  updateSky();
+  updateSky(); realmSky();
 
   // bird pose
   bird.position.copy(pos); bird.rotation.y = yaw;
@@ -1765,7 +2066,7 @@ function step(dt) {
   extras(dt, { air, fly, moving, busy, here, enterIgloo, enterCave });
   updateCtx(busy);
   friendsTick(dt, { air, moving, fly });
-  homeTick(dt, busy);
+  homeTick(dt, busy); realmTick(dt, busy);
   mallBtn.style.display = !busy && Math.hypot(pos.x - STALL.x, pos.z - STALL.z) < 6.5 ? 'block' : 'none';
   // coins
   for (const c of coins) {
@@ -1793,6 +2094,7 @@ function step(dt) {
     arrow.visible = !!best;
     if (best) { arrow.position.set(pos.x, pos.y + 2.5 + Math.sin(t * 4) * 0.12, pos.z); arrow.lookAt(best.m.position); }
   } else arrow.visible = false;
+  gameTick(dt, busy);
   // egg shop and hatching
   if (!hatch) { egg.rotation.y += dt * 0.8; egg.rotation.z = 0; egg.position.y = 1.9 + Math.sin(t * 2) * 0.1; }
   const de = Math.hypot(pos.x - EGG.x, pos.z - EGG.z);
