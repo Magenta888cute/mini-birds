@@ -77,6 +77,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #placeBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(100px + env(safe-area-inset-bottom));z-index:6;display:none;gap:8px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}
 .touch #placeBar{bottom:calc(228px + env(safe-area-inset-bottom))}
 #placeBar .btn{background:#fff8e6;font-size:18px}
+#plist .btn{font-size:15px;min-height:36px;padding:2px 10px}
 #gameHud{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;display:none;background:#fff8e6;border:3px solid #3a2614;border-radius:18px;padding:3px 14px;font-size:17px;font-weight:800;text-align:center;max-width:min(52vw,560px);line-height:1.2;box-shadow:0 3px 0 #3a2614}
 #invite{position:fixed;top:calc(64px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:6px;align-items:center;background:#ffe98a;border:3px solid #3a2614;border-radius:18px;padding:8px 14px;font-size:18px;font-weight:800;text-align:center;max-width:min(86vw,420px);box-shadow:0 4px 0 #3a2614}
 #invite .btn{font-size:18px;min-height:38px;padding:2px 16px}
@@ -239,8 +240,8 @@ for (let i = 0; i < 70; i++) { const a = Math.random() * 6.28, d = 24 + Math.ran
   mesh(new T.SphereGeometry(0.18, 6, 4), fcol[i % 4], Math.cos(a) * d, 0.2, Math.sin(a) * d); }
 
 // hills at the edge
-for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28, d = 128 + (i % 3) * 8;
-  const h = mesh(new T.SphereGeometry(18 + (i % 4) * 4, 10, 6), i % 2 ? '#7cc25a' : '#86cc62', Math.cos(a) * d, -4, Math.sin(a) * d); h.scale.y = 0.6; }
+for (let i = 0; i < 14; i++) { const xm = i === 3 || i === 4, a = i / 14 * 6.28, d = xm ? 182 : 128 + (i % 3) * 8;
+  const h = mesh(new T.SphereGeometry(18 + (i % 4) * 4, 10, 6), xm ? '#f4f9ff' : i % 2 ? '#7cc25a' : '#86cc62', Math.cos(a) * d, -4, Math.sin(a) * d); h.scale.y = xm ? 1.1 : 0.6; }
 
 // clouds
 const clouds = [];
@@ -829,7 +830,7 @@ Object.assign(SPECIES, {
   cardinal: basicSpec('cardinal', 'Cardinal', 'Bright red with a tall crest. A fast flyer.', { noHat: true, air: 10.5 }),
   bluejay: basicSpec('bluejay', 'Blue Jay', 'Blue and bold with a pointy crest.', { noHat: true }),
   robin: basicSpec('robin', 'Robin', 'A cheerful bird with an orange chest.', {}),
-  toucan: basicSpec('toucan', 'Toucan', 'Has a giant colorful beak!', {}),
+  toucan: basicSpec('toucan', 'Toucan', 'Has a giant colorful beak!', { beakZ: 0.46 }),
   rubberduck: basicSpec('rubberduck', 'Rubber Duck', 'Shiny and squeaky like a bath toy.', {}),
   neonnya: basicSpec('neonnya', 'Neon Nya', 'Glowing LED lights that pulse in the dark.', {}),
   neonnyko: basicSpec('neonnyko', 'Neon Nyko', 'Neon gear and a little light on its head.', { noHat: true }),
@@ -985,16 +986,22 @@ const ACC = {
   elf: { name: 'Elf hat', slot: 'head', lvl: 20, build: g => { const t = mesh(new T.TorusGeometry(0.3, 0.06, 6, 16), '#e8243c', 0, 0.22, 0, g); t.rotation.x = Math.PI / 2;
     const c = mesh(new T.ConeGeometry(0.29, 0.6, 12), '#2f9b57', 0, 0.52, 0, g); const b = new T.Mesh(new T.SphereGeometry(0.07, 8, 6), pm('#ffd23f', 100)); b.position.set(0, 0.83, 0); g.add(b); } },
   earmuffs: { name: 'Earmuffs', slot: 'head', lvl: 30, build: g => { [-1, 1].forEach(s => ell('#ff8ac4', s * 0.36, 0, 0, 0.07, 0.15, 0.15, g, 10)); const b = mesh(new T.TorusGeometry(0.365, 0.03, 6, 16, Math.PI), '#8a4a6b', 0, 0, 0, g); } },
+  icsandwich: { name: 'Mini chocolate sandwich', slot: 'beak', cost: { c: 120 }, build: (g, z = 0) => { const y = -0.075, zz = 0.56 + z; mesh(new T.BoxGeometry(0.2, 0.036, 0.13), '#4a2a16', 0, y + 0.05, zz, g); mesh(new T.BoxGeometry(0.2, 0.036, 0.13), '#4a2a16', 0, y - 0.05, zz, g);
+    mesh(new T.BoxGeometry(0.21, 0.066, 0.14), '#ff7fae', 0, y, zz, g); for (let i = 0; i < 6; i++) mesh(new T.SphereGeometry(0.011, 4, 3), '#2a160a', -0.07 + (i % 3) * 0.07, y + 0.07, zz - 0.03 + Math.floor(i / 3) * 0.06, g);
+    [[-0.06, '#ffb3cf'], [0.02, '#ff5f98'], [0.07, '#ffb3cf']].forEach(([x, c]) => mesh(new T.SphereGeometry(0.02, 5, 4), c, x, y - 0.012, zz + 0.07, g)); } },
+  ribbons: { name: 'Red ribbons', slot: 'side', cost: { c: 100 }, build: g => { [-1, 1].forEach(s => { const b = new T.Group(); b.position.set(s * 0.3, 0.2, 0.02); b.rotation.y = s * 1.1; g.add(b);
+      [-1, 1].forEach(q => { const c = new T.Mesh(new T.ConeGeometry(0.075, 0.14, 6), mat('#e8243c')); c.rotation.z = q * Math.PI / 2; c.position.set(q * 0.075, 0, 0.08); c.scale.z = 0.5; b.add(c); const tl = mesh(new T.BoxGeometry(0.045, 0.26, 0.015), '#c81e34', q * 0.04, -0.14, 0.08, b); tl.rotation.z = q * 0.22; });
+      mesh(new T.SphereGeometry(0.035, 6, 5), '#b3162b', 0, 0, 0.09, b); }); } },
   icecrown: { name: 'Ice crown', slot: 'head', lvl: 50, build: g => addCrown(g, '#9fe3ff', ['#ffffff', '#5ec4ff']) },
 };
-const AORDER = ['bowtie', 'flowercrown', 'tophat', 'pearls', 'shades', 'propeller', 'cowboy', 'santa', 'scarf', 'elf', 'earmuffs', 'icecrown'];
+const AORDER = ['ribbons', 'icsandwich', 'bowtie', 'flowercrown', 'tophat', 'pearls', 'shades', 'propeller', 'cowboy', 'santa', 'scarf', 'elf', 'earmuffs', 'icecrown'];
 const dress = (parts, spec, bodyG, sel) => {
   (parts.accG || []).forEach(g => g.parent && g.parent.remove(g)); parts.accG = []; parts.spin = null;
-  for (const slot of ['head', 'face', 'neck']) {
+  for (const slot of ['head', 'face', 'neck', 'beak', 'side']) {
     const a = ACC[sel[slot]]; if (!a || a.slot !== slot || (slot === 'head' && spec.noHat)) continue;
     const g = new T.Group();
     if (slot === 'neck') { const n = spec.neck || [0.93, 0.27, 0.3]; g.position.set(0, n[0], n[1]); g.rotation.x = spec.neckTilt === undefined ? 0.55 : spec.neckTilt; a.build(g, n[2]); bodyG.add(g); }
-    else { g.scale.setScalar((spec.headR || 0.36) / 0.36); a.build(g, slot === 'face' ? (spec.faceZ || 0) : 0); parts.head.add(g); if (g.userData.spin) parts.spin = g.userData.spin; }
+    else { g.scale.setScalar((spec.headR || 0.36) / 0.36); a.build(g, slot === 'face' ? (spec.faceZ || 0) : slot === 'beak' ? (spec.beakZ || 0) : 0); parts.head.add(g); if (g.userData.spin) parts.spin = g.userData.spin; }
     parts.accG.push(g);
   }
 };
@@ -1255,7 +1262,9 @@ const placeFurn = d => { const it = FURN[d.k]; if (!it) return; const g = new T.
 save.house.items = save.house.items.filter(d => d && FURN[d.k]); save.house.items.forEach(placeFurn);
 // pond pets
 const PETS = { frog: { name: 'Frog', egg: 150, up: 100, rate: 1 }, duck: { name: 'Duck', egg: 300, up: 200, rate: 2 } };
-const PETMAX = 6, PETLVL = 5;
+const PETLVL = 5, SLOTMAX = 6;
+const petMax = () => 6 + Math.max(0, Math.min(SLOTMAX, save.petSlots | 0));
+const slotCost = () => 300 * ((save.petSlots | 0) + 1);
 const PAL = {
   mossy: { n: 'Mossy', t: 0, a: '#6f9a4a', b: '#c9d9a0' }, haystack: { n: 'Haystack', t: 0, a: '#e3c66a', b: '#f7ecc0' }, sky: { n: 'Sky', t: 0, a: '#7cc4f2', b: '#e3f4ff' },
   shadow: { n: 'Shadow', t: 1, a: '#3a3a4a', b: '#77778a' }, lavender: { n: 'Lavender', t: 1, a: '#b79cf0', b: '#ece2ff' }, softpink: { n: 'Soft Pink', t: 1, a: '#ffb3d1', b: '#fff0f6' },
@@ -1303,7 +1312,7 @@ const spawnPet = (p, list = petObjs, at) => { const g = new T.Group(), b = new T
   const coin = new T.Sprite(new T.SpriteMaterial({ map: coinTex, depthTest: false })); coin.scale.set(0.6, 0.6, 1); coin.position.y = 1.5; coin.visible = false; g.add(coin);
   const sp = fx.includes('sparkly') ? [0, 1, 2, 3].map(() => { const s = new T.Sprite(new T.SpriteMaterial({ map: sparkTex, transparent: true, depthWrite: false })); g.add(s); return s; }) : null;
   const o = { p, g, b, coin, sp, rb: fx.includes('rainbow'), aur: b.userData.aur, tx: g.position.x, tz: g.position.z, wait: Math.random() * 2, hop: 0, fx: 0, fz: 0, hx: 0, hz: 0, yaw: Math.random() * 6, ph: Math.random() * 6, td: 0, lx: 0, lz: 0 }; list.push(o); return o; };
-save.pets = save.pets.filter(p => p && PETS[p.k] && typeof p.last === 'number').slice(0, PETMAX);
+save.pets = save.pets.filter(p => p && PETS[p.k] && typeof p.last === 'number').slice(0, 6 + SLOTMAX);
 save.pets.forEach(p => { p.lvl = Math.max(1, Math.min(PETLVL, p.lvl | 0)); if (!PAL[p.pal]) delete p.pal; p.fx = Array.isArray(p.fx) ? p.fx.filter((k, i, a) => PFX[k] && a.indexOf(k) === i) : []; spawnPet(p); });
 let pondHatch = null;
 const finishPondHatch = () => { const h = pondHatch; if (!h) return; pondHatch = null; scene.remove(h.g); spawnPet(h.p, petObjs, [h.x, h.z]); const P = PAL[h.p.pal], f = petFx(h.p);
@@ -1325,6 +1334,7 @@ const NB = [
     items: [['bed', -4.5, -3, 0], ['table', 3, 1, 0], ['chair', 4.6, 1, -1.57], ['chair', 1.4, 1, 1.57], ['shelf', 5.8, -4.3, 0], ['lamp', -6.2, 3.8, 0], ['rug', -1, 1.5, 0]],
     pets: [['frog', 2, 'shadow'], ['duck', 3, 'galaxy', 'sparkly'], ['duck', 1, 'haystack']], hint: ['The cave behind the waterfall', 'wants a secret code. Look for', 'hidden numbers around the map!'] },
 ];
+const HOSTS = [...NB];
 const REALMS = {
   d: { name: 'the Depths', x: 0, z: 650, r: 26, ceil: 9, bg: '#0a0620', fog: [8, 62], hemi: 0.5, sun: 0.12, hi: 'You found the Depths! Glowing crystals everywhere...' },
   c: { name: 'the Cloud Kingdom', x: 0, z: 850, r: 28, ceil: 20, bg: '#bfe6ff', fog: [45, 130], hemi: 1, sun: 0.7, hi: 'You found the Cloud Kingdom! So fluffy up here.' },
@@ -1418,7 +1428,230 @@ const addCode = (i, x, y, z, pl, nb, par = scene) => { const s = paper([`Secret 
     addChest('s', X, Z - 21); addPortal('s', 'w', X, 1.9, Z + Q.r - 1.5, '#ffe14a'); }
 }
 const syncVisit = () => { const v = visit; wallMat.color.set(v ? WALLC[v.wall] : WALLC[save.house.wall] || WALLC.Cream); floorMat.color.set(v ? FLOORC[v.floor] : FLOORC[save.house.floor] || FLOORC.Wood);
-  furnObjs.forEach(g => { g.visible = !v; }); petObjs.forEach(o => { o.g.visible = !v; }); NB.forEach(N => { const on = N === v; N.fg.visible = on; N.petObjs.forEach(o => { o.g.visible = on; }); }); };
+  furnObjs.forEach(g => { g.visible = !v; }); petObjs.forEach(o => { o.g.visible = !v; }); HOSTS.forEach(N => { const on = N === v; N.fg.visible = on; N.petObjs.forEach(o => { o.g.visible = on; }); }); };
+// ---------- Christmas biome (in the world) and the Big House ----------
+const XM = { x: 0, z: 104, r: 50 }, RINK = { x: -24, z: 124, r: 13, h: 9 }, BIGD = { x: -66, z: -36 }, BH = { x: 0, z: 1300, hw: 36, hd: 26, H: 28 };
+if (!save.seen || typeof save.seen !== 'object') save.seen = {};
+const bhAnim = [];
+let bhOwner = null, bhJar = null;
+{
+  const r = rngFrom(1225), X = XM.x, Z = XM.z, F0 = frame(0, 0, 0);
+  const warm = (geo, x, y, z, par = scene, col = '#ffe08a') => emis(geo, col, x, y, z, 0.85, par);
+  const solid = (x, z, w, d, y1, y2, col, par) => { const m = mesh(new T.BoxGeometry(w, y2 - y1, d), col, x, (y1 + y2) / 2, z, par || scene); addBox(F0, x - w / 2, x + w / 2, z - d / 2, z + d / 2, y1, y2); return m; };
+  disc(XM.r + 1, '#f4f9ff', X, Z, 0.04);
+  const lane = mesh(new T.PlaneGeometry(5, 50), '#e8d5d5', X, 0.05, Z - 25); lane.rotation.x = -Math.PI / 2;
+  const cane = (x, z, s = 1) => { const m = new T.MeshLambertMaterial({ map: stripeTex('#e8243c', '#ffffff', 8) }); const p = new T.Mesh(new T.CylinderGeometry(0.16 * s, 0.16 * s, 2.6 * s, 8), m); p.position.set(x, 1.3 * s, z); scene.add(p);
+    const h = new T.Mesh(new T.TorusGeometry(0.45 * s, 0.16 * s, 6, 12, Math.PI), m); h.position.set(x + 0.45 * s, 2.6 * s, z); scene.add(h); };
+  const pine = (x, z, s, lights) => { mesh(new T.CylinderGeometry(0.25 * s, 0.3 * s, 1.2 * s, 6), '#7a4f2e', x, 0.6 * s, z);
+    [[1.8, 1.6, 0], [1.4, 1.4, 1.1], [1.0, 1.2, 2.1]].forEach(([rr, h, y]) => { mesh(new T.ConeGeometry(rr * s, h * s, 7), '#2f7d5b', x, (1.4 + y) * s, z); mesh(new T.ConeGeometry(rr * 0.55 * s, h * 0.45 * s, 7), '#ffffff', x, (1.85 + y) * s, z);
+      if (lights) for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + y; emis(new T.SphereGeometry(0.11 * s, 6, 5), RB[(i + Math.round(y)) % 6], x + Math.cos(a) * rr * 0.75 * s, (1.0 + y) * s, z + Math.sin(a) * rr * 0.75 * s, 0.9); } });
+    colliders.push({ x, z, r: 0.9 * s, h: 4.2 * s }); };
+  const present = (x, z, s, c1, c2) => { mesh(new T.BoxGeometry(s, s * 0.8, s), c1, x, s * 0.4, z); mesh(new T.BoxGeometry(s * 1.03, s * 0.82, s * 0.2), c2, x, s * 0.4, z); mesh(new T.BoxGeometry(s * 0.2, s * 0.82, s * 1.03), c2, x, s * 0.4, z); mesh(new T.SphereGeometry(s * 0.16, 6, 5), c2, x, s * 0.88, z); colliders.push({ x, z, r: s * 0.6, h: s * 0.8 }); };
+  const snowman = (x, z, ry) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); mesh(new T.SphereGeometry(0.9, 12, 10), '#ffffff', 0, 0.8, 0, g); mesh(new T.SphereGeometry(0.65, 12, 10), '#ffffff', 0, 1.95, 0, g); mesh(new T.SphereGeometry(0.45, 12, 10), '#ffffff', 0, 2.85, 0, g);
+    const n = mesh(new T.ConeGeometry(0.09, 0.45, 6), '#ff8a1f', 0, 2.85, 0.6, g); n.rotation.x = Math.PI / 2; [-1, 1].forEach(s => { mesh(new T.SphereGeometry(0.06, 6, 5), '#1a1210', s * 0.16, 2.98, 0.4, g); const a = mesh(new T.CylinderGeometry(0.04, 0.04, 1.1, 5), '#7a4f2e', s * 0.95, 2.1, 0, g); a.rotation.z = s * 1.0; });
+    mesh(new T.CylinderGeometry(0.4, 0.4, 0.06, 12), '#22232b', 0, 3.24, 0, g); mesh(new T.CylinderGeometry(0.27, 0.27, 0.45, 12), '#22232b', 0, 3.48, 0, g); const sc = mesh(new T.TorusGeometry(0.42, 0.1, 6, 14), '#e8243c', 0, 2.5, 0, g); sc.rotation.x = Math.PI / 2; colliders.push({ x, z, r: 1, h: 3.6 }); };
+  const lamp = (x, z) => { mesh(new T.CylinderGeometry(0.1, 0.14, 3.6, 6), '#3d4250', x, 1.8, z); warm(new T.SphereGeometry(0.34, 10, 8), x, 3.8, z); const s = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color: '#ffd98a', blending: T.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.7 })); s.position.set(x, 3.8, z); s.scale.set(3.5, 3.5, 1); scene.add(s); colliders.push({ x, z, r: 0.3, h: 4 }); };
+  const house = (x, z, w, wall, roof, ry) => { const g = new T.Group(), h = w * 0.7; g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g);
+    mesh(new T.BoxGeometry(w, h, w * 0.9), wall, 0, h / 2, 0, g); const rf = mesh(new T.ConeGeometry(w * 0.86, w * 0.55, 4), roof, 0, h + w * 0.27, 0, g); rf.rotation.y = Math.PI / 4; rf.scale.z = 0.9;
+    const sn = mesh(new T.ConeGeometry(w * 0.5, w * 0.3, 4), '#ffffff', 0, h + w * 0.41, 0, g); sn.rotation.y = Math.PI / 4;
+    mesh(new T.BoxGeometry(w * 0.16, w * 0.4, w * 0.16), '#a85a4a', w * 0.25, h + w * 0.35, -w * 0.15, g); mesh(new T.BoxGeometry(w * 0.2, w * 0.06, w * 0.2), '#ffffff', w * 0.25, h + w * 0.56, -w * 0.15, g);
+    mesh(new T.BoxGeometry(w * 0.2, h * 0.55, 0.15), '#7a4f2e', 0, h * 0.275, w * 0.45, g); const wr = mesh(new T.TorusGeometry(w * 0.06, w * 0.02, 5, 12), '#2f9b57', 0, h * 0.42, w * 0.47, g); mesh(new T.SphereGeometry(w * 0.02, 5, 4), '#e8243c', 0, h * 0.42 - w * 0.06, w * 0.48, g);
+    [-1, 1].forEach(s => { warm(new T.BoxGeometry(w * 0.18, w * 0.18, 0.12), s * w * 0.3, h * 0.55, w * 0.45, g); mesh(new T.BoxGeometry(w * 0.2, 0.06, 0.14), '#ffffff', s * w * 0.3, h * 0.55, w * 0.455, g); mesh(new T.BoxGeometry(0.06, w * 0.2, 0.14), '#ffffff', s * w * 0.3, h * 0.55, w * 0.455, g); });
+    for (let i = 0; i < 9; i++) emis(new T.SphereGeometry(w * 0.025, 6, 5), RB[i % 6], -w * 0.48 + i * w * 0.12, h * 0.98 - Math.abs(Math.sin(i * 1.57)) * 0.12, w * 0.46, 0.95, g);
+    colliders.push({ x, z, r: w * 0.62, h: h + w * 0.5 }); };
+  // gate
+  cane(-3.6, 57, 2.2); cane(2.4, 57, 2.2); colliders.push({ x: -3.6, z: 57, r: 0.5, h: 6 }, { x: 2.4, z: 57, r: 0.5, h: 6 });
+  const gs = label('Christmas', 'Town', '#ffd6d6'); gs.position.set(-1, 8, 57); signs.push(gs);
+  for (let i = 0; i < 7; i++) { cane(-3.4, 62 + i * 5.2); cane(3.4 - 0.45, 62 + i * 5.2); }
+  // the giant tree in the middle
+  { mesh(new T.CylinderGeometry(1, 1.3, 3, 8), '#7a4f2e', X, 1.5, Z); [[7, 6, 2], [5.6, 5.5, 5.5], [4.2, 5, 9], [2.8, 4.5, 12.3]].forEach(([rr, h, y], k) => { mesh(new T.ConeGeometry(rr, h, 10), '#2a8a55', X, y + h / 2, Z); mesh(new T.ConeGeometry(rr * 0.5, h * 0.42, 10), '#ffffff', X, y + h * 0.8, Z);
+      for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + k; emis(new T.SphereGeometry(0.3, 8, 6), RB[(i + k) % 6], X + Math.cos(a) * rr * 0.8, y + h * 0.14, Z + Math.sin(a) * rr * 0.8, 0.9); } });
+    const st = warm(new T.OctahedronGeometry(1.1), X, 17.6, Z, scene, '#ffe14a'); animated.push(dt => { st.rotation.y += dt; });
+    colliders.push({ x: X, z: Z, r: 3.2, h: 16 }); [[5, 2, 1.6, '#e8243c', '#ffd23f'], [-5, 3, 1.3, '#3bb7ff', '#ffffff'], [3, -5.5, 1.2, '#44e08a', '#e8243c'], [-4, -5, 1.8, '#b28dff', '#ffd23f'], [6.5, -2, 1, '#ffd23f', '#e8243c']].forEach(([a, b, s, c1, c2]) => present(X + a, Z + b, s, c1, c2)); }
+  // houses
+  [[22, 82, 6, '#ffe0b3', '#c0392b', -0.6], [-22, 84, 6.5, '#d6ecff', '#2f6fb0', 0.6], [34, 104, 7, '#ffd6e8', '#8a4a6b', -1.57], [26, 130, 6, '#fff2b3', '#2f9b57', -2.4], [-38, 100, 6, '#e6ffd9', '#c0392b', 1.4], [4, 142, 7.5, '#c98a4b', '#ffffff', Math.PI]].forEach(a => house(...a));
+  // the gingerbread house gets candy
+  for (let i = 0; i < 8; i++) emis(new T.SphereGeometry(0.3, 8, 6), RB[i % 6], 4 - 3.4 + i * 0.95, 5.6, 142 - 3.5, 0.6);
+  const ws = label("Santa's", 'workshop', '#ffd6d6'); ws.position.set(34, 9.5, 104); ws.scale.set(3.4, 1.7, 1);
+  // sleigh and reindeer
+  { const g = new T.Group(); g.position.set(15, 0, 112); g.rotation.y = -0.9; scene.add(g); mesh(new T.BoxGeometry(2, 1, 3.4), '#c0392b', 0, 1, 0, g); mesh(new T.BoxGeometry(2, 1.1, 0.3), '#c0392b', 0, 1.9, -1.55, g); mesh(new T.BoxGeometry(2.1, 0.16, 3.5), '#ffd23f', 0, 1.5, 0, g);
+    [-1, 1].forEach(s => mesh(new T.BoxGeometry(0.14, 0.14, 4.4), '#ffd23f', s * 0.9, 0.2, 0.3, g)); mesh(new T.SphereGeometry(0.8, 8, 6), '#7a4f2e', 0, 1.9, -0.4, g); colliders.push({ x: 15, z: 112, r: 2, h: 2.4 });
+    const deer = (dz, red) => { const d = new T.Group(); d.position.set(0, 0, dz); g.add(d); ell('#a06a3a', 0, 1.2, 0, 0.4, 0.42, 0.8, d, 10); mesh(new T.SphereGeometry(0.34, 10, 8), '#a06a3a', 0, 1.9, 0.75, d); (red ? emis : mesh)(new T.SphereGeometry(0.11, 8, 6), red ? '#ff2a2a' : '#1a1210', 0, 1.85, 1.1, red ? 0.9 : d, red ? d : undefined);
+      [[-0.25, 0.5], [0.25, 0.5], [-0.25, -0.5], [0.25, -0.5]].forEach(([a, b]) => mesh(new T.CylinderGeometry(0.07, 0.07, 0.9, 5), '#7a4f2e', a, 0.45, b, d)); [-1, 1].forEach(s => { const an = mesh(new T.CylinderGeometry(0.03, 0.04, 0.6, 5), '#e8d8b0', s * 0.2, 2.4, 0.7, d); an.rotation.z = -s * 0.5; }); };
+    deer(3.6, false); deer(5.6, true); colliders.push({ x: 15 - Math.sin(0.9) * 4.6, z: 112 + Math.cos(0.9) * 4.6, r: 1.5, h: 2.6 }); }
+  // snowmen, lamps, pines, north pole, frozen pond
+  [[9, 72, -2.6], [-10, 92, 2], [18, 96, -1.2], [-30, 112, 0.8], [12, 128, 3]].forEach(a => snowman(...a));
+  [[-6, 74], [6, 86], [-8, 108], [9, 100], [-12, 128], [20, 120], [-30, 90], [30, 90], [0, 132]].forEach(([a, b]) => lamp(a, b));
+  for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = 14 + r() * 35, x = X + Math.cos(a) * d, z = Z + Math.sin(a) * d; if (Math.abs(x) < 6 && z < 100) continue; if (Math.hypot(x - RINK.x, z - RINK.z) < 24) continue; if (x > 13 && z < 96 && z > 50 && Math.hypot(x - 22, z - 82) > 6) continue; if (colliders.some(c => Math.hypot(x - c.x, z - c.z) < c.r + 3)) continue; pine(x, z, 0.9 + r() * 0.9, i % 3 === 0); }
+  { const m = new T.Mesh(new T.CylinderGeometry(0.3, 0.3, 5, 10), new T.MeshLambertMaterial({ map: stripeTex('#e8243c', '#ffffff', 10) })); m.position.set(-14, 2.5, 74); scene.add(m); mesh(new T.SphereGeometry(0.6, 12, 10), '#ffd23f', -14, 5.4, 74); colliders.push({ x: -14, z: 74, r: 0.5, h: 6 }); const s = label('North', 'Pole', '#ffffff'); s.position.set(-14, 7.4, 74); s.scale.set(2.6, 1.3, 1); }
+  { const p = new T.Mesh(new T.CircleGeometry(7, 30), new T.MeshPhongMaterial({ color: '#bfe6ff', shininess: 120 })); p.rotation.x = -Math.PI / 2; p.position.set(-12, 0.07, 126); scene.add(p); }
+  // the big ice rink on top of the ice tower, with a spiral staircase
+  { const K = RINK; mesh(new T.CylinderGeometry(K.r, K.r + 2.5, K.h - 0.3, 28), '#d8ecfa', K.x, (K.h - 0.3) / 2, K.z);
+    const ice = new T.Mesh(new T.CylinderGeometry(K.r, K.r, 0.3, 36), new T.MeshPhongMaterial({ color: '#a9defa', shininess: 140, specular: '#ffffff' })); ice.position.set(K.x, K.h - 0.15, K.z); scene.add(ice);
+    [4, 8.5].forEach(d => { const m = glowB(new T.RingGeometry(d, d + 0.12, 40), '#ffffff', K.x, K.h + 0.02, K.z, 0.8); m.rotation.x = -Math.PI / 2; });
+    addBox(frame(K.x, K.z, 0), -9.6, 9.6, -9.6, 9.6, 0, K.h); addBox(frame(K.x, K.z, Math.PI / 4), -9.6, 9.6, -9.6, 9.6, 0, K.h);
+    const SX = K.x + 16, SZ = K.z - 2, aL = Math.atan2(-(K.z - SZ), K.x - SX), N = 24, rise = K.h / N;
+    for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, px = K.x + Math.cos(a) * (K.r - 0.3), pz = K.z + Math.sin(a) * (K.r - 0.3); if (Math.hypot(px - SX, pz - SZ) < 5) continue; mesh(new T.CylinderGeometry(0.1, 0.1, 1.1, 5), '#ffffff', px, K.h + 0.55, pz); if (i % 3 === 0) emis(new T.SphereGeometry(0.2, 8, 6), RB[(i / 3) % 6], px, K.h + 1.25, pz, 0.9); }
+    mesh(new T.CylinderGeometry(0.55, 0.55, K.h + 3, 10), '#e8243c', SX, (K.h + 3) / 2, SZ); warm(new T.SphereGeometry(0.8, 10, 8), SX, K.h + 3.6, SZ); colliders.push({ x: SX, z: SZ, r: 0.6, h: K.h + 3 });
+    for (let i = 0; i < N; i++) { const a = aL - (N - 1 - i) * 0.3, f = frame(SX, SZ, a), top = (i + 1) * rise, g = new T.Group(); g.position.set(SX, 0, SZ); g.rotation.y = a; scene.add(g);
+      mesh(new T.BoxGeometry(3.2, 0.3, 1.5), i % 2 ? '#ffffff' : '#ffd6d6', 2.1, top - 0.15, 0, g); mesh(new T.CylinderGeometry(0.06, 0.06, 1.2, 5), '#ffd23f', 3.55, top + 0.6, 0, g);
+      boxes.push(Object.assign({ x1: 1.2, x2: 3.7, z1: -0.85, z2: 0.85, y1: top - 0.35, y2: top, step: true }, f)); }
+    const s = label('Ice rink', 'up the stairs', '#d8ecfa'); s.position.set(SX, K.h + 6.2, SZ); s.scale.set(3.4, 1.7, 1);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; extraCoins.push({ x: K.x + Math.cos(a) * 8.5, y: K.h + 1, z: K.z + Math.sin(a) * 8.5 }); }
+    const fm = new T.SpriteMaterial({ map: flakeTex, color: '#dff4ff' }); [[0, 0], [5, 3], [-5, -3]].forEach(([a, b]) => { const sp = new T.Sprite(fm); sp.position.set(K.x + a, K.h + 1.3, K.z + b); sp.scale.set(1.3, 1.3, 1); scene.add(sp); flakeItems.push({ s: sp, y: K.h + 1.3, back: 0 }); });
+    [[8, 70], [-16, 100], [14, 136], [-6, 118], [36, 118]].forEach(([a, b]) => { const sp = new T.Sprite(fm); sp.position.set(a, 1.2, b); sp.scale.set(1.3, 1.3, 1); scene.add(sp); flakeItems.push({ s: sp, y: 1.2, back: 0 }); }); }
+  [[0, 66], [0, 78], [0, 90], [10, 104], [-10, 104], [0, 116], [22, 116], [-36, 112], [30, 138], [-14, 140], [38, 92], [-26, 76], [-12, 126]].forEach(([a, b]) => extraCoins.push({ x: a, y: 1, z: b }));
+  extraCoins.push({ x: X, y: 19.6, z: Z });
+  // falling snow over the town
+  { const n = 700, g = new T.BufferGeometry(), p = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * XM.r; p[i * 3] = X + Math.cos(a) * d; p[i * 3 + 1] = r() * 24; p[i * 3 + 2] = Z + Math.sin(a) * d; }
+    g.setAttribute('position', new T.BufferAttribute(p, 3)); const fl = new T.Points(g, new T.PointsMaterial({ color: '#ffffff', size: 0.24 })); fl.frustumCulled = false; scene.add(fl);
+    animated.push(dt => { if (place !== 'w' || pos.z < 20) return; for (let i = 0; i < n; i++) { let y = p[i * 3 + 1] - dt * 1.6; if (y < 0) y += 24; p[i * 3 + 1] = y; } g.attributes.position.needsUpdate = true; }); }
+  // ----- the Big House, outside -----
+  { const d = Math.hypot(BIGD.x, BIGD.z), ux = BIGD.x / d, uz = BIGD.z / d, cx = BIGD.x + ux * 11, cz = BIGD.z + uz * 11, ry = Math.atan2(-ux, -uz), g = new T.Group(); g.position.set(cx, 0, cz); g.rotation.y = ry; scene.add(g);
+    disc(17, '#b9e08f', BIGD.x - ux * 6, BIGD.z - uz * 6, 0.03);
+    mesh(new T.BoxGeometry(30, 20, 14), '#f3e2c7', 0, 10, 0, g); const rf = mesh(new T.CylinderGeometry(0.1, 12, 9, 4), '#b5533c', 0, 24.5, 0, g); rf.rotation.y = Math.PI / 4; rf.scale.set(1.85, 1, 0.9);
+    mesh(new T.BoxGeometry(6, 11, 0.4), '#8a5a33', 0, 5.5, 7.1, g); mesh(new T.SphereGeometry(0.45, 10, 8), '#ffd23f', 2, 5.5, 7.5, g); mesh(new T.BoxGeometry(8, 0.5, 3), '#cfd6dc', 0, 0.25, 8.5, g);
+    [-9.5, 9.5].forEach(x => { mesh(new T.BoxGeometry(6, 6, 0.3), '#ffffff', x, 11, 7.05, g); warm(new T.BoxGeometry(5.2, 5.2, 0.3), x, 11, 7.12, g, '#bfe8ff'); mesh(new T.BoxGeometry(5.2, 0.25, 0.4), '#ffffff', x, 11, 7.2, g); mesh(new T.BoxGeometry(0.25, 5.2, 0.4), '#ffffff', x, 11, 7.2, g); mesh(new T.BoxGeometry(6.4, 1, 1.4), '#7a4f2e', x, 7.4, 7.6, g); for (let i = 0; i < 6; i++) mesh(new T.SphereGeometry(0.5, 7, 5), fcol[i % 4], x - 2.5 + i, 8.2, 7.7, g); });
+    mesh(new T.BoxGeometry(3, 7, 3), '#a85a4a', 8, 29, -1, g); boxes.push(Object.assign({ x1: -15, x2: 15, z1: -7, z2: 7, y1: 0, y2: 20 }, frame(cx, cz, ry)));
+    const s = label('Big House', 'tap to go in', '#f3e2c7'); s.position.set(BIGD.x - ux * 2, 14, BIGD.z - uz * 2); signs.push(s); }
+  // ----- the Big House, inside (everything is giant) -----
+  { const { x: X2, z: Z2, hw, hd, H } = BH, wallC = '#f7e7c9';
+    const fl = mesh(new T.PlaneGeometry(hw * 2, hd * 2), '#c99a66', X2, 0.02, Z2); fl.rotation.x = -Math.PI / 2; for (let i = -hw + 4; i < hw; i += 4) { const l = mesh(new T.PlaneGeometry(0.12, hd * 2), '#a87a4a', X2 + i, 0.03, Z2); l.rotation.x = -Math.PI / 2; }
+    const cl = mesh(new T.PlaneGeometry(hw * 2, hd * 2), '#ffffff', X2, H, Z2); cl.rotation.x = Math.PI / 2;
+    const B = (x, z, w, d, y1, y2, col) => solid(X2 + x, Z2 + z, w, d, y1, y2, col);
+    const leg = (x, z, rr, h, col) => { mesh(new T.CylinderGeometry(rr, rr, h, 8), col, X2 + x, h / 2, Z2 + z); colliders.push({ x: X2 + x, z: Z2 + z, r: rr, h }); };
+    const coin = (x, y, z) => extraCoins.push({ x: X2 + x, y, z: Z2 + z });
+    // ----- walls with doorways, and two more rooms -----
+    const wseg = (axis, fixed, a, b, y0, y1, face, col) => { if (b - a < 0.01) return; const m = mesh(new T.PlaneGeometry(b - a, y1 - y0), col, axis === 'x' ? X2 + (a + b) / 2 : X2 + fixed, (y0 + y1) / 2, axis === 'x' ? Z2 + fixed : Z2 + (a + b) / 2); m.rotation.y = axis === 'x' ? (face > 0 ? 0 : Math.PI) : (face > 0 ? Math.PI / 2 : -Math.PI / 2); };
+    const wall = (axis, fixed, a, b, face, col, hole) => { const DH = 18; if (hole) { wseg(axis, fixed, a, hole[0], 0, H, face, col); wseg(axis, fixed, hole[1], b, 0, H, face, col); wseg(axis, fixed, hole[0], hole[1], DH, H, face, col); wseg(axis, fixed + face * 0.02, a, hole[0], 0, 1.6, face, '#ffffff'); wseg(axis, fixed + face * 0.02, hole[1], b, 0, 1.6, face, '#ffffff'); }
+      else { wseg(axis, fixed, a, b, 0, H, face, col); wseg(axis, fixed + face * 0.02, a, b, 0, 1.6, face, '#ffffff'); } };
+    const room = (x1, x2, z1, z2, col, floorC, holes) => { const f = mesh(new T.PlaneGeometry(x2 - x1, z2 - z1), floorC, X2 + (x1 + x2) / 2, 0.02, Z2 + (z1 + z2) / 2); f.rotation.x = -Math.PI / 2; const c = mesh(new T.PlaneGeometry(x2 - x1, z2 - z1), '#ffffff', X2 + (x1 + x2) / 2, H, Z2 + (z1 + z2) / 2); c.rotation.x = Math.PI / 2;
+      wall('x', z1, x1, x2, 1, col, holes.n); wall('x', z2, x1, x2, -1, col, holes.s); wall('z', x1, z1, z2, 1, col, holes.w); wall('z', x2, z1, z2, -1, col, holes.e); };
+    wall('x', -hd, -hw, hw, 1, wallC, [24, 32]); wall('x', hd, -hw, hw, -1, wallC); wall('z', -hw, -hd, hd, 1, wallC, [4, 12]); wall('z', hw, -hd, hd, -1, wallC);
+    room(-96, -38, -22, 22, '#e3d4f5', '#d9b38c', { e: [4, 12] }); room(4, 52, -66, -28, '#c9eef2', '#eaf6fb', { s: [24, 32] });
+    // door frames
+    { const fr = '#ffffff'; mesh(new T.BoxGeometry(2.4, 18, 0.5), fr, X2 - 37, 9, Z2 + 4); mesh(new T.BoxGeometry(2.4, 18, 0.5), fr, X2 - 37, 9, Z2 + 12); mesh(new T.BoxGeometry(2.4, 0.5, 8.5), fr, X2 - 37, 18, Z2 + 8); const f1 = mesh(new T.PlaneGeometry(2.4, 8), '#a87a4a', X2 - 37, 0.03, Z2 + 8); f1.rotation.x = -Math.PI / 2;
+      mesh(new T.BoxGeometry(0.5, 18, 2.4), fr, X2 + 24, 9, Z2 - 27); mesh(new T.BoxGeometry(0.5, 18, 2.4), fr, X2 + 32, 9, Z2 - 27); mesh(new T.BoxGeometry(8.5, 0.5, 2.4), fr, X2 + 28, 18, Z2 - 27); const f2 = mesh(new T.PlaneGeometry(8, 2.4), '#a87a4a', X2 + 28, 0.03, Z2 - 27); f2.rotation.x = -Math.PI / 2;
+      const s1 = label('Bedroom', '', '#e3d4f5'); s1.position.set(X2 - 35.4, 21, Z2 + 8); s1.scale.set(5, 2.5, 1); const s2 = label('Bathroom', '', '#c9eef2'); s2.position.set(X2 + 28, 21, Z2 - 25.4); s2.scale.set(5, 2.5, 1); }
+    // bedroom
+    { const rg = mesh(new T.CircleGeometry(10, 32), '#ffb3d1', X2 - 62, 0.06, Z2 + 9); rg.rotation.x = -Math.PI / 2; const rg2 = mesh(new T.CircleGeometry(7, 32), '#fff0f6', X2 - 62, 0.08, Z2 + 9); rg2.rotation.x = -Math.PI / 2;
+      B(-72, -10, 26, 22, 0, 5, '#8a5a33'); B(-72, -10, 25, 21, 5, 7, '#ffffff'); B(-72, -6, 25.4, 14, 7, 7.6, '#7ab8f5'); B(-72, -18.4, 12, 4, 7, 8.6, '#fff0f6'); B(-72, -21.3, 26, 1.2, 0, 14, '#8a5a33');
+      for (let i = 0; i < 5; i++) mesh(new T.SphereGeometry(0.9, 8, 6), ['#ffffff', '#ffd23f'][i % 2], X2 - 82 + i * 5, 7.7, Z2 - 3 + (i % 2) * 5).scale.y = 0.15;
+      { const tx = X2 - 64, tz = Z2 - 15; mesh(new T.SphereGeometry(2.3, 12, 10), '#c98a4b', tx, 9.6, tz); mesh(new T.SphereGeometry(1.7, 12, 10), '#c98a4b', tx, 12.8, tz); mesh(new T.SphereGeometry(1.2, 10, 8), '#f0d0a0', tx, 9.4, tz + 1.5); mesh(new T.SphereGeometry(0.7, 8, 6), '#f0d0a0', tx, 12.5, tz + 1.3); mesh(new T.SphereGeometry(0.2, 6, 5), '#1a1210', tx, 12.7, tz + 1.95);
+        [-1, 1].forEach(s => { mesh(new T.SphereGeometry(0.6, 8, 6), '#c98a4b', tx + s * 1.3, 14.2, tz); mesh(new T.SphereGeometry(0.18, 6, 5), '#1a1210', tx + s * 0.6, 13.2, tz + 1.5); mesh(new T.SphereGeometry(0.9, 8, 6), '#c98a4b', tx + s * 2.4, 10.2, tz + 0.6); mesh(new T.SphereGeometry(1, 8, 6), '#c98a4b', tx + s * 1.5, 7.9, tz + 2); }); colliders.push({ x: tx, z: tz, r: 2.4, h: 14.6 }); const bw = mesh(new T.TorusGeometry(1.3, 0.3, 6, 12), '#e8243c', tx, 11.4, tz); bw.rotation.x = Math.PI / 2; }
+      B(-55, -19, 6, 5, 0, 8, '#b5793f'); mesh(new T.CylinderGeometry(0.8, 1.1, 0.5, 10), '#3d4250', X2 - 55, 8.25, Z2 - 19); mesh(new T.CylinderGeometry(0.2, 0.2, 3, 6), '#3d4250', X2 - 55, 10, Z2 - 19); const ls = warm(new T.CylinderGeometry(1.2, 2.2, 2.6, 12, 1, true), X2 - 55, 12.4, Z2 - 19, scene, '#ffe98a'); ls.material.side = T.DoubleSide; colliders.push({ x: X2 - 55, z: Z2 - 19, r: 1.2, h: 13.6 });
+      B(-89, -19, 6, 5, 0, 8, '#b5793f'); const ck = mesh(new T.CylinderGeometry(1.6, 1.6, 0.8, 16), '#e8243c', X2 - 89, 9.8, Z2 - 19); ck.rotation.x = Math.PI / 2; const cf = mesh(new T.CylinderGeometry(1.3, 1.3, 0.82, 16), '#ffffff', X2 - 89, 9.8, Z2 - 18.98); cf.rotation.x = Math.PI / 2; mesh(new T.BoxGeometry(0.15, 1, 0.1), '#1a1210', X2 - 89, 10.2, Z2 - 18.5); mesh(new T.BoxGeometry(0.7, 0.15, 0.1), '#1a1210', X2 - 88.7, 9.8, Z2 - 18.5); colliders.push({ x: X2 - 89, z: Z2 - 19, r: 1.5, h: 11.4 });
+      B(-93, 8, 5, 16, 0, 22, '#a87a4a'); mesh(new T.BoxGeometry(0.2, 20, 0.2), '#6b4a2e', X2 - 90.4, 11, Z2 + 8); [-1, 1].forEach(s => mesh(new T.SphereGeometry(0.4, 8, 6), '#ffd23f', X2 - 90.3, 11, Z2 + 8 + s * 0.9));
+      B(-45, -18, 8, 5, 0, 5, '#e8243c'); B(-45, -18, 8.4, 5.4, 5, 5.6, '#ffd23f');
+      [[-60, 4, 0.3], [-56.6, 4.6, 0.1]].forEach(([a, b, ry]) => { const s = ell('#ff9ac1', X2 + a, 0.8, Z2 + b, 1.3, 0.8, 2.6, scene, 10); s.rotation.y = ry; mesh(new T.SphereGeometry(0.5, 8, 6), '#ffffff', X2 + a, 1.6, Z2 + b + 1.4); colliders.push({ x: X2 + a, z: Z2 + b, r: 1.2, h: 1.6 }); });
+      mesh(new T.BoxGeometry(12, 9, 0.3), '#ffffff', X2 - 76, 18, Z2 + 21.8); const pn = glowB(new T.PlaneGeometry(10.8, 7.8), '#9fdcff', X2 - 76, 18, Z2 + 21.6); pn.rotation.y = Math.PI; bhAnim.push(() => { pn.material.color.copy(sky.day).lerp(sky.night, sky.n); });
+      [[-78, 8.8, -4], [-66, 8.8, -8], [-72, 9.8, -18.4], [-93, 23.2, 8], [-55, 9.2, -16.8], [-45, 6.8, -18], [-62, 1, 9], [-84, 1, 14], [-48, 1, 16], [-72, 15.2, -21.3]].forEach(a => coin(...a)); }
+    // bathroom
+    { const mat1 = mesh(new T.PlaneGeometry(12, 7), '#ff9ac1', X2 + 22, 0.06, Z2 - 49); mat1.rotation.x = -Math.PI / 2; for (let i = 8; i < 52; i += 4) { const l = mesh(new T.PlaneGeometry(0.1, 38), '#cfe3ec', X2 + i, 0.03, Z2 - 47); l.rotation.x = -Math.PI / 2; } for (let i = -64; i < -28; i += 4) { const l = mesh(new T.PlaneGeometry(48, 0.1), '#cfe3ec', X2 + 28, 0.03, Z2 + i); l.rotation.x = -Math.PI / 2; }
+      B(22, -60, 28, 10, 0, 7, '#ffffff'); B(22, -64.6, 28, 0.8, 7, 8, '#ffffff'); B(22, -55.4, 28, 0.8, 7, 8, '#ffffff'); B(8.4, -60, 0.8, 10, 7, 8, '#ffffff'); B(35.6, -60, 0.8, 10, 7, 8, '#ffffff');
+      const wt = glowB(new T.PlaneGeometry(26.4, 8.4), '#9fe0ff', X2 + 22, 7.5, Z2 - 60, 0.85); wt.rotation.x = -Math.PI / 2;
+      const rb = rngFrom(77), bubM = new T.MeshPhongMaterial({ color: '#ffffff', transparent: true, opacity: 0.8, shininess: 140, specular: '#bfe8ff' }); for (let i = 0; i < 46; i++) { const m = new T.Mesh(new T.SphereGeometry(0.5 + rb() * 1, 10, 8), bubM); m.position.set(X2 + 10 + rb() * 17, 7.5 + rb() * 1.2, Z2 - 63.4 + rb() * 6.8); scene.add(m); }
+      const fb = [...Array(14)].map(() => { const m = new T.Mesh(new T.SphereGeometry(0.3 + rb() * 0.35, 8, 6), new T.MeshPhongMaterial({ color: '#dff6ff', transparent: true, opacity: 0.55, shininess: 140 })); m.userData = { x: X2 + 10 + rb() * 24, z: Z2 - 63 + rb() * 6, o: rb() * 10, v: 0.8 + rb() }; scene.add(m); return m; });
+      bhAnim.push(() => fb.forEach(m => { const u = m.userData, y = (t * u.v + u.o) % 12; m.position.set(u.x + Math.sin(t + u.o) * 0.6, 8 + y, u.z); m.material.opacity = 0.55 * (1 - y / 12); }));
+      mesh(new T.CylinderGeometry(0.35, 0.35, 3, 8), '#8f93a8', X2 + 34.6, 9.5, Z2 - 60); const sp2 = mesh(new T.CylinderGeometry(0.3, 0.3, 2.4, 8), '#8f93a8', X2 + 33.6, 10.8, Z2 - 60); sp2.rotation.z = Math.PI / 2;
+      { const dx = X2 + 30, dz = Z2 - 60, g = new T.Group(); g.position.set(dx, 7.4, dz); g.rotation.y = -2; scene.add(g); ell('#ffd23f', 0, 1.3, 0, 1.7, 1.4, 2.3, g, 12); mesh(new T.SphereGeometry(1.2, 12, 10), '#ffd23f', 0, 3.3, 1.3, g); ell('#ff8a1f', 0, 3.1, 2.5, 0.6, 0.25, 0.7, g, 8); [-1, 1].forEach(s => mesh(new T.SphereGeometry(0.16, 6, 5), '#1a1210', s * 0.5, 3.6, 2.3, g)); const tl = ell('#ffd23f', 0, 1.9, -2.1, 0.6, 0.5, 0.8, g, 8); tl.rotation.x = 0.6; bhAnim.push(() => { g.position.y = 7.4 + Math.sin(t * 1.8) * 0.12; g.rotation.z = Math.sin(t * 1.3) * 0.06; }); colliders.push({ x: dx, z: dz, r: 2, h: 12 }); }
+      B(46, -50, 8, 9, 0, 10, '#ffffff'); B(46, -50, 8.6, 9.6, 10, 10.6, '#8f93a8'); const bs = mesh(new T.CircleGeometry(2.6, 20), '#dff1f7', X2 + 46, 10.65, Z2 - 50); bs.rotation.x = -Math.PI / 2; mesh(new T.CylinderGeometry(0.3, 0.3, 2.4, 8), '#8f93a8', X2 + 49.4, 11.8, Z2 - 50);
+      mesh(new T.CylinderGeometry(0.9, 0.8, 2, 12), '#7ab8f5', X2 + 46, 11.6, Z2 - 46.6); [['#e8243c', -0.3], ['#44e08a', 0.3]].forEach(([c, o]) => { const tb = mesh(new T.CylinderGeometry(0.12, 0.12, 3.4, 6), c, X2 + 46 + o, 13, Z2 - 46.6); tb.rotation.z = o * 0.5; mesh(new T.BoxGeometry(0.4, 0.7, 0.3), '#ffffff', X2 + 46 + o * 2.2, 14.7, Z2 - 46.6); }); colliders.push({ x: X2 + 46, z: Z2 - 46.6, r: 0.9, h: 12.6 });
+      const mr = new T.Mesh(new T.PlaneGeometry(8, 9), new T.MeshPhongMaterial({ color: '#d6f2ff', shininess: 160, specular: '#ffffff' })); mr.position.set(X2 + 51.8, 17, Z2 - 50); mr.rotation.y = -Math.PI / 2; scene.add(mr); mesh(new T.BoxGeometry(0.2, 9.8, 8.8), '#ffd23f', X2 + 51.95, 17, Z2 - 50);
+      B(10, -40, 7, 6, 0, 5.4, '#ffffff'); B(10, -40, 7.4, 6.4, 5.4, 6, '#f1f1f1'); B(6, -40, 2.4, 6, 0, 12, '#ffffff'); mesh(new T.BoxGeometry(0.4, 0.4, 1.4), '#8f93a8', X2 + 7.4, 10.6, Z2 - 40);
+      mesh(new T.CylinderGeometry(0.15, 0.15, 10, 6), '#8f93a8', X2 + 4.6, 13, Z2 - 54).rotation.x = Math.PI / 2; mesh(new T.BoxGeometry(0.4, 7, 7), '#ff9ac1', X2 + 4.7, 9.6, Z2 - 54); mesh(new T.BoxGeometry(0.42, 1, 7), '#ffffff', X2 + 4.7, 8, Z2 - 54);
+      [[14, 9.2, -60], [20, 9.2, -58], [26, 9.2, -62], [12, 9.2, -62], [46, 11.6, -52.5], [10, 7, -40], [6, 13, -40], [22, 1, -49], [40, 1, -36], [30, 1, -42]].forEach(a => coin(...a)); }
+    // rug
+    const rug = mesh(new T.CircleGeometry(12, 36), '#e86a6a', X2 + 2, 0.06, Z2 + 4); rug.rotation.x = -Math.PI / 2; const rug2 = mesh(new T.CircleGeometry(9, 36), '#ffd6a8', X2 + 2, 0.08, Z2 + 4); rug2.rotation.x = -Math.PI / 2;
+    // dining table and chairs (left)
+    B(-20, 6, 16, 10, 8.2, 9, '#b5793f'); [[-27, 2], [-13, 2], [-27, 10], [-13, 10]].forEach(([a, b]) => leg(a, b, 0.6, 8.2, '#8a5a33'));
+    mesh(new T.CylinderGeometry(2.6, 2.2, 0.3, 20), '#ffffff', X2 - 20, 9.15, Z2 + 6); [[-0.9, 0.5], [0.9, 0.2], [0, -0.9]].forEach(([a, b]) => { mesh(new T.CylinderGeometry(0.9, 0.9, 0.3, 14), '#c98a4b', X2 - 20 + a, 9.45, Z2 + 6 + b); for (let i = 0; i < 4; i++) mesh(new T.SphereGeometry(0.12, 5, 4), '#5a3a1e', X2 - 20 + a + Math.cos(i * 1.7) * 0.5, 9.62, Z2 + 6 + b + Math.sin(i * 1.7) * 0.5); });
+    mesh(new T.CylinderGeometry(1.1, 0.8, 1.6, 14), '#9fdcff', X2 - 15, 9.8, Z2 + 8.5); mesh(new T.CylinderGeometry(0.95, 0.95, 0.1, 14), '#b5793f', X2 - 15, 10.5, Z2 + 8.5); colliders.push({ x: X2 - 15, z: Z2 + 8.5, r: 1.1, h: 10.6 });
+    [-26, -23.5, -17, -14].forEach((a, i) => coin(a, 10, i % 2 ? 3 : 9));
+    [[-20, -3, 0], [-20, 15, Math.PI]].forEach(([a, b, ry]) => { B(a, b, 5.5, 5, 4.9, 5.5, '#6ec6ff'); B(a, b + (ry ? 2.2 : -2.2), 5.5, 0.6, 5.5, 12, '#6ec6ff'); [[-2.3, -2], [2.3, -2], [-2.3, 2], [2.3, 2]].forEach(([c, d2]) => leg(a + c, b + d2, 0.35, 4.9, '#8a5a33')); coin(a, 6.5, b); });
+    // sofa on the back wall
+    B(6, -21, 24, 8, 0, 4.6, '#b28dff'); B(6, -24.3, 24, 1.6, 4.6, 10, '#9b74ec'); B(-5, -21, 2, 8, 4.6, 7, '#9b74ec'); B(17, -21, 2, 8, 4.6, 7, '#9b74ec'); B(1, -20, 5, 4, 4.6, 5.6, '#ffe98a'); [3, 9, 13].forEach(a => coin(a, 5.8, -20)); coin(6, 11.2, -24.3);
+    // window
+    mesh(new T.BoxGeometry(14, 10, 0.3), '#ffffff', X2 - 18, 17, Z2 - hd + 0.2); const pane = glowB(new T.PlaneGeometry(12.6, 8.6), '#9fdcff', X2 - 18, 17, Z2 - hd + 0.4); mesh(new T.BoxGeometry(0.4, 8.6, 0.2), '#ffffff', X2 - 18, 17, Z2 - hd + 0.45); mesh(new T.BoxGeometry(12.6, 0.4, 0.2), '#ffffff', X2 - 18, 17, Z2 - hd + 0.45);
+    B(-18, -hd + 1, 14, 2, 11.2, 11.8, '#ffffff'); coin(-22, 12.8, -hd + 1); coin(-14, 12.8, -hd + 1); bhAnim.push(() => { pane.material.color.copy(sky.day).lerp(sky.night, sky.n); });
+    // bookshelf on the left wall
+    B(-hw + 1.6, -12, 3, 14, 0, 1, '#8a5a33'); [6, 11, 16, 21].forEach((y, k) => { B(-hw + 1.6, -12, 3, 14, y, y + 0.6, '#8a5a33'); const base = k ? y - 5 + 0.6 : 1; for (let i = 0; i < 9; i++) { if ((i + k) % 5 === 4) continue; const h = 3 + ((i * 7 + k * 3) % 3) * 0.5; mesh(new T.BoxGeometry(2.2, h, 1.2), RB[(i + k * 2) % 6], X2 - hw + 1.7, base + h / 2, Z2 - 18 + i * 1.45); } if (k < 3) coin(-hw + 2, y + 1.6, -6.2); });
+    B(-hw + 1.6, -19.2, 3, 0.5, 0, 21.6, '#8a5a33'); B(-hw + 1.6, -4.8, 3, 0.5, 0, 21.6, '#8a5a33'); coin(-hw + 2, 23, -12);
+    // fireplace on the right wall
+    B(hw - 2, -6, 4, 14, 0, 11, '#a85a4a'); B(hw - 2.4, -6, 5, 16, 11, 12, '#ffffff'); mesh(new T.BoxGeometry(1, 7, 8), '#22232b', X2 + hw - 3.7, 3.5, Z2 - 6); mesh(new T.BoxGeometry(4, H - 12, 9), '#a85a4a', X2 + hw - 2, 12 + (H - 12) / 2, Z2 - 6);
+    const fire = [0, 1, 2, 3].map(i => emis(new T.ConeGeometry(1 - i * 0.12, 3.4 - i * 0.4, 6), i % 2 ? '#ffd23f' : '#ff6a1f', X2 + hw - 4.4, 1.6, Z2 - 8 + i * 1.35, 1)); bhAnim.push(() => fire.forEach((f, i) => { f.scale.y = 1 + Math.sin(t * 9 + i * 2) * 0.22; }));
+    const fl2 = new T.PointLight('#ffb060', 0.9, 34); fl2.position.set(X2 + hw - 7, 4, Z2 - 6); scene.add(fl2);
+    [-11, -6, -1].forEach((b, i) => { mesh(new T.BoxGeometry(0.3, 2.6, 2.2), ['#ffd23f', '#3bb7ff', '#44e08a'][i], X2 + hw - 2.4, 13.4, Z2 + b); coin(hw - 2.6, 13.4, b + 2.4); });
+    // armchair with the person who lives here
+    { const ax = 22, az = 10; B(ax, az, 9, 9, 0, 4.4, '#4fae5a'); B(ax + 3.8, az, 1.6, 9, 4.4, 13, '#3f9b4a'); B(ax, az - 4, 9, 1.4, 4.4, 7.4, '#3f9b4a'); B(ax, az + 4, 9, 1.4, 4.4, 7.4, '#3f9b4a');
+      const g = new T.Group(); g.position.set(X2 + ax, 0, Z2 + az); g.rotation.y = -Math.PI / 2; scene.add(g); bhOwner = g;
+      mesh(new T.BoxGeometry(5, 6.5, 3), '#ff9ac1', 0, 8, -1.5, g); [-1.3, 1.3].forEach(s => { mesh(new T.BoxGeometry(2, 1.8, 6), '#5b8def', s, 5.3, 1.6, g); mesh(new T.BoxGeometry(2, 5, 1.8), '#5b8def', s, 2.6, 4.6, g); mesh(new T.BoxGeometry(2.3, 1, 3.2), '#ffd6a8', s, 0.5, 5.3, g); const arm = mesh(new T.BoxGeometry(1.3, 1.3, 4.5), '#ff9ac1', s * 3, 8.4, 0.8, g); arm.rotation.x = 0.35; mesh(new T.SphereGeometry(0.8, 8, 6), '#f2c9a0', s * 2.6, 7.7, 3, g); });
+      const hd2 = new T.Group(); hd2.position.set(0, 13.4, -1.2); g.add(hd2); mesh(new T.SphereGeometry(2.3, 16, 12), '#f2c9a0', 0, 0, 0, hd2); const hair = mesh(new T.SphereGeometry(2.45, 16, 10, 0, 6.3, 0, 1.7), '#6b4a2e', 0, 0.25, -0.35, hd2); mesh(new T.SphereGeometry(1, 10, 8), '#6b4a2e', 0, 2.5, -0.6, hd2);
+      [-1, 1].forEach(s => { mesh(new T.SphereGeometry(0.22, 8, 6), '#1a1210', s * 0.8, 0.2, 2.1, hd2); const gl = mesh(new T.TorusGeometry(0.6, 0.07, 5, 14), '#3d4250', s * 0.8, 0.2, 2.2, hd2); mesh(new T.SphereGeometry(0.35, 8, 6), '#ffb3b3', s * 1.45, -0.6, 1.7, hd2); }); const sm = mesh(new T.TorusGeometry(0.6, 0.09, 5, 12, Math.PI), '#c0392b', 0, -0.7, 2.05, hd2); sm.rotation.z = Math.PI;
+      const bk = new T.Group(); bk.position.set(0, 7.6, 3.4); bk.rotation.x = -0.9; g.add(bk); mesh(new T.BoxGeometry(4.6, 0.3, 3.2), '#e8243c', 0, 0, 0, bk); mesh(new T.BoxGeometry(4.3, 0.2, 3), '#ffffff', 0, 0.22, 0, bk);
+      const sp = paper(['Oh, hello little bird!', 'Make yourself at home.'], 9); sp.position.set(0, 18.4, 0); sp.visible = false; g.add(sp); g.userData = { head: hd2, sp };
+      colliders.push({ x: X2 + ax - 5.3, z: Z2 + az - 1.3, r: 1.3, h: 5.2 }, { x: X2 + ax - 5.3, z: Z2 + az + 1.3, r: 1.3, h: 5.2 }); coin(ax + 3.8, 14.2, az); }
+    // kitchen counter along the front-left, with the cookie jar
+    B(-22, hd - 3, 26, 6, 0, 11, '#ffffff'); B(-22, hd - 3, 27, 6.6, 11, 11.6, '#8f93a8'); for (let i = 0; i < 4; i++) { mesh(new T.BoxGeometry(5.6, 8, 0.2), '#d6ecff', X2 - 31.6 + i * 6.4, 5.4, Z2 + hd - 6.1); mesh(new T.SphereGeometry(0.3, 6, 5), '#8f93a8', X2 - 29.6 + i * 6.4, 8, Z2 + hd - 6.3); }
+    { const jx = X2 - 30, jz = Z2 + hd - 3; const jar = new T.Mesh(new T.CylinderGeometry(2.2, 2, 4.4, 16), new T.MeshPhongMaterial({ color: '#bfe8ff', transparent: true, opacity: 0.5, shininess: 120 })); jar.position.set(jx, 13.8, jz); scene.add(jar); for (let i = 0; i < 5; i++) mesh(new T.CylinderGeometry(1.3, 1.3, 0.4, 12), '#c98a4b', jx + (i % 2 ? 0.4 : -0.4), 12.1 + i * 0.6, jz + (i % 3 - 1) * 0.3).rotation.z = (i % 2 ? 0.3 : -0.2);
+      const lid = mesh(new T.CylinderGeometry(2.4, 2.4, 0.5, 16), '#e8243c', jx, 16.3, jz); mesh(new T.SphereGeometry(0.5, 8, 6), '#e8243c', jx, 16.9, jz); colliders.push({ x: jx, z: jz, r: 2.3, h: 16.4 }); bhJar = { x: jx, z: jz, lid }; if (save.chest.b) lid.position.set(jx + 4.6, 11.9, jz - 1); }
+    mesh(new T.SphereGeometry(2.2, 14, 8, 0, 6.3, 1.57, 1.57), '#ffd23f', X2 - 20, 13.8, Z2 + hd - 3); [['#e8243c', -0.9, 0], ['#ff9a1f', 0.8, 0.5], ['#44e08a', 0, -0.9]].forEach(([c, a, b]) => mesh(new T.SphereGeometry(1, 10, 8), c, X2 - 20 + a, 13.4, Z2 + hd - 3 + b)); colliders.push({ x: X2 - 20, z: Z2 + hd - 3, r: 2.2, h: 14.2 });
+    [-25, -15, -11].forEach(a => coin(a, 12.6, hd - 3));
+    // toy corner (front right)
+    [[24, 18, 4, '#e8243c', 0], [28.2, 18, 4, '#3bb7ff', 0], [26, 18, 4, '#ffd23f', 4], [30, 13, 4, '#44e08a', 0], [26, 18, 3, '#b28dff', 8]].forEach(([a, b, s, c, y]) => { B(a, b, s, s, y, y + s, c); }); coin(26, 12.4, 18); coin(30, 5.2, 13);
+    mesh(new T.SphereGeometry(2.6, 16, 12), '#ff9ac1', X2 + 17, 2.6, Z2 + 20); const st2 = mesh(new T.TorusGeometry(2.62, 0.25, 6, 20), '#ffffff', X2 + 17, 2.6, Z2 + 20); st2.rotation.x = Math.PI / 2; colliders.push({ x: X2 + 17, z: Z2 + 20, r: 2.6, h: 5.2 }); coin(17, 6.4, 20);
+    // hanging lamp
+    mesh(new T.CylinderGeometry(0.12, 0.12, 6, 5), '#3d4250', X2 + 2, H - 3, Z2 + 4); const sh = mesh(new T.CylinderGeometry(1.5, 4, 3, 16, 1, true), '#ffe98a', X2 + 2, H - 7, Z2 + 4); sh.material.side = T.DoubleSide; warm(new T.SphereGeometry(1.1, 10, 8), X2 + 2, H - 7.6, Z2 + 4); coin(2, H - 10.4, 4);
+    // sleeping cat on the rug
+    { const g = new T.Group(); g.position.set(X2 + 4, 0, Z2 + 6); g.rotation.y = 0.6; scene.add(g); const bd = ell('#ff9a3c', 0, 1.5, 0, 3.4, 1.6, 2.4, g, 14); mesh(new T.SphereGeometry(1.5, 14, 10), '#ff9a3c', 2.9, 1.5, 1.2, g); [-1, 1].forEach(s => { const e = mesh(new T.ConeGeometry(0.5, 0.9, 4), '#ff9a3c', 2.9 + s * 0.8, 2.9, 1.2, g); mesh(new T.BoxGeometry(0.5, 0.08, 0.08), '#1a1210', 3.9, 1.7, 1.2 + s * 0.6, g).rotation.y = 0.9; });
+      mesh(new T.SphereGeometry(0.2, 6, 5), '#ff7eb6', 4.3, 1.3, 1.6, g); const tl = mesh(new T.TorusGeometry(2.6, 0.35, 6, 14, 2.4), '#e07f1e', -0.6, 0.5, 0.4, g); tl.rotation.x = Math.PI / 2; [[0.5, 0.4], [-0.8, -0.3], [-1.8, 0.5]].forEach(([a, b]) => ell('#e07f1e', a, 2.95, b, 0.25, 0.15, 1.3, g, 6));
+      const z1 = paper(['Zzz...'], 3); z1.position.set(2.9, 5.4, 1.2); g.add(z1); bhAnim.push(() => { bd.scale.y = 1.6 + Math.sin(t * 1.6) * 0.08; z1.position.y = 5.4 + Math.sin(t * 1.6) * 0.3; }); colliders.push({ x: X2 + 4, z: Z2 + 6, r: 3, h: 3.1 }, { x: X2 + 6.2, z: Z2 + 8.6, r: 1.5, h: 3 }); coin(4, 4.3, 6); }
+    // front door and door mat
+    mesh(new T.BoxGeometry(9, 18, 0.4), '#8a5a33', X2 + 8, 9, Z2 + hd - 0.2); mesh(new T.SphereGeometry(0.6, 10, 8), '#ffd23f', X2 + 11, 9, Z2 + hd - 0.7); const mt = mesh(new T.PlaneGeometry(8, 4), '#7a9c5a', X2 + 8, 0.07, Z2 + hd - 3); mt.rotation.x = -Math.PI / 2;
+    [[8, 18], [-6, 14], [12, -4], [-8, -8], [0, -14], [28, -16]].forEach(([a, b]) => coin(a, 1, b)); }
+}
+// ---------- inside the Christmas Town houses, sled hill, skaters, Big House task ----------
+const XH = [
+  { name: 'Holly', key: 'cardinal', acc: {}, at: [22, 82], w: 6, ry: -0.6, wall: 'Cream', floor: 'Wood', items: [['sofa', 0, -4, 0], ['rug', 0, 0.5, 0], ['table', -4.5, 1.5, 0], ['lamp', 6.2, -4.2, 0], ['picture', 3.5, -4.94, 0]], hint: ['Merry Christmas!', 'Did you try the sled hill yet?'] },
+  { name: 'Frost', key: 'snowbird', acc: { neck: 'scarf' }, at: [-22, 84], w: 6.5, ry: 0.6, wall: 'Blue', floor: 'Stone', items: [['bed', 4.6, -2.8, 0], ['fishbowl', -1, -4, 0], ['rug', 0, 1, 0], ['chair', 3, 2.6, 1.57], ['shelf', 5.6, -4.3, 0]], hint: ['Brrr! I love the cold.', 'The ice rink is my favorite.'] },
+  { name: 'Jingle', key: 'robin', acc: { head: 'elf' }, at: [34, 104], w: 7, ry: -1.57, wall: 'Mint', floor: 'Dark wood', items: [['toybox', -1, -4, 0], ['toybox', 1.2, -4, 0], ['toybox', 3.4, -4, 0], ['table', 3.5, 0.5, 0], ['table', 0, 2.8, 0], ['shelf', 5.8, -4.3, 0], ['chair', 5.4, 0.5, -1.57]], hint: ["Welcome to Santa's workshop!", 'We make toys here all day.'] },
+  { name: 'Pine', key: 'owl', acc: { head: 'earmuffs' }, at: [26, 130], w: 6, ry: -2.4, wall: 'Yellow', floor: 'Wood', items: [['shelf', 0, -4.3, 0], ['shelf', 1.8, -4.3, 0], ['chair', 2, 0, 0.4], ['rug', 1, 1.5, 0], ['lamp', 4.4, -1, 0], ['plant', 6, -4, 0]], hint: ['Hoo hoo! Cozy in here.', 'I read a book every night.'] },
+  { name: 'Berry', key: 'bluejay', acc: { neck: 'bowtie' }, at: [-38, 100], w: 6, ry: 1.4, wall: 'Pink', floor: 'Rose', items: [['sofa', 1, -4, 0], ['plant', 6, -4, 0], ['rug', 1, 0.5, 0], ['fishbowl', 5.5, 2, 0], ['picture', 1, -4.94, 0]], hint: ['Happy holidays, friend!', 'Look at my Christmas tree!'] },
+  { name: 'Cookie', key: 'penguin', acc: { head: 'santa' }, at: [4, 142], w: 7.5, ry: Math.PI, wall: 'Peach', floor: 'Dark wood', items: [['table', 0, 0.5, 0], ['chair', -1.8, 0.5, 1.57], ['chair', 1.8, 0.5, -1.57], ['bed', 4.6, -2.8, 0], ['rug', 0, 0.5, 0], ['picture', 0.5, -4.94, 0]], hint: ['This is the gingerbread house.', 'Please do not eat the walls!'] },
+];
+const SLED = { top: [42, 82], bot: [27, 64], h: 9 };
+XH.forEach(N => HOSTS.push(N));
+let sled = null, sledG = null, bhButtons = [], bhTalk = null;
+const BSPOTS = [[-20, 6], [30, 3], [-4, 20], [-3, 12], [12, 20], [-12, 18], [-56, -5], [-88, 18], [-70, 12], [22, -45], [16, -50], [40, -44]];
+{
+  XH.forEach(N => { const sp = SPECIES[N.key]; N.xmas = true; N.out = [N.at[0] + Math.sin(N.ry) * (N.w * 0.45 + 2.6), N.at[1] + Math.cos(N.ry) * (N.w * 0.45 + 2.6)];
+    N.fg = new T.Group(); N.fg.visible = false; scene.add(N.fg); N.petObjs = [];
+    N.items.forEach(([k, x, z, ry]) => { const f = new T.Group(); f.position.set(HOUSE.x + x, 0, HOUSE.z + z); f.rotation.y = ry; FURN[k].build(f); N.fg.add(f); });
+    // indoor Christmas tree, presents, lights, and stockings
+    { const g = new T.Group(); g.position.set(HOUSE.x - 5.3, 0, HOUSE.z + 3); N.fg.add(g); mesh(new T.CylinderGeometry(0.15, 0.2, 0.6, 6), '#7a4f2e', 0, 0.3, 0, g); [[1.1, 1.3, 0.5], [0.85, 1.1, 1.3], [0.6, 1, 2]].forEach(([rr, h, y], k) => { mesh(new T.ConeGeometry(rr, h, 8), '#2a8a55', 0, y + h / 2, 0, g); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283 + k; emis(new T.SphereGeometry(0.08, 6, 5), RB[(i + k) % 6], Math.cos(a) * rr * 0.8, y + h * 0.15, Math.sin(a) * rr * 0.8, 0.9, g); } });
+      emis(new T.OctahedronGeometry(0.2), '#ffe14a', 0, 3.15, 0, 0.9, g); [[1.1, 0.4, '#e8243c'], [0.6, 1.1, '#3bb7ff'], [1.5, -0.4, '#ffd23f']].forEach(([x, z, c]) => { mesh(new T.BoxGeometry(0.5, 0.4, 0.5), c, x, 0.2, z, g); mesh(new T.BoxGeometry(0.52, 0.42, 0.12), '#ffffff', x, 0.2, z, g); }); }
+    for (let i = 0; i < 16; i++) emis(new T.SphereGeometry(0.09, 6, 5), RB[i % 6], HOUSE.x - 6.6 + i * 0.88, 4.3 - Math.abs(Math.sin(i * 0.785)) * 0.25, HOUSE.z - 4.9, 0.9, N.fg);
+    [0, 1, 2].forEach(i => { mesh(new T.BoxGeometry(0.3, 0.55, 0.06), '#e8243c', HOUSE.x - 3.4 + i * 0.6, 1.9, HOUSE.z - 4.92, N.fg); mesh(new T.BoxGeometry(0.34, 0.14, 0.08), '#ffffff', HOUSE.x - 3.4 + i * 0.6, 2.2, HOUSE.z - 4.92, N.fg); mesh(new T.BoxGeometry(0.2, 0.2, 0.06), '#e8243c', HOUSE.x - 3.3 + i * 0.6, 1.68, HOUSE.z - 4.92, N.fg); });
+    N.host = new T.Group(); const hb = new T.Group(); N.host.add(hb); N.parts = sp.build(hb); dress(N.parts, sp, hb, N.acc); N.parts.wings.forEach(w => { w.rotation.z = -w.userData.s * sp.fold; w.rotation.y = w.userData.s * 0.12; });
+    N.host.scale.setScalar(sp.scale); N.host.position.set(HOUSE.x - 2, 0, HOUSE.z - 1.5); N.fg.add(N.host);
+    N.bub = paper(N.hint, 4.2 / sp.scale); N.bub.renderOrder = 6; N.bub.position.y = 3.3 / sp.scale; N.bub.visible = false; N.host.add(N.bub); });
+  // sled hill
+  { const [tx, tz] = SLED.top, [bx, bz] = SLED.bot, L = Math.hypot(bx - tx, bz - tz), th = Math.atan(SLED.h / L);
+    mesh(new T.ConeGeometry(11, 9.6, 14), '#f4f9ff', tx + 3.5, 4.6, tz + 4); mesh(new T.CylinderGeometry(3, 4, 0.5, 12), '#d8ecfa', tx + 0.8, 9.05, tz + 1); colliders.push({ x: tx + 3.5, z: tz + 4, r: 8, h: 9 });
+    const g = new T.Group(); g.position.set((tx + bx) / 2, SLED.h / 2, (tz + bz) / 2); g.rotation.y = Math.atan2(bx - tx, bz - tz); scene.add(g); const tilt = new T.Group(); tilt.rotation.x = th; g.add(tilt);
+    const len = Math.hypot(L, SLED.h); const ice = new T.Mesh(new T.BoxGeometry(5, 0.5, len), new T.MeshPhongMaterial({ color: '#bfe6ff', shininess: 140 })); ice.position.y = -0.3; tilt.add(ice); [-1, 1].forEach(s => { mesh(new T.BoxGeometry(0.4, 0.9, len), '#ffffff', s * 2.6, 0.1, 0, tilt); for (let i = 0; i < 5; i++) emis(new T.SphereGeometry(0.22, 6, 5), RB[(i + (s > 0 ? 3 : 0)) % 6], s * 2.6, 0.75, -len / 2 + 1.5 + i * (len - 3) / 4, 0.9, tilt); });
+    for (let i = 1; i < 4; i++) { const k = i / 4.6, h = SLED.h * (1 - k) - 0.4; mesh(new T.CylinderGeometry(0.5, 0.7, h, 8), '#d8ecfa', tx + (bx - tx) * k, h / 2, tz + (bz - tz) * k); }
+    const s = label('Sled hill', 'tap to ride', '#d8ecfa'); s.position.set(bx + 3.5, 4.2, bz + 1); s.scale.set(3.4, 1.7, 1); mesh(new T.CylinderGeometry(0.12, 0.12, 3.4, 6), '#7a4f2e', bx + 3.5, 1.7, bz + 1);
+    sledG = new T.Group(); mesh(new T.BoxGeometry(1.1, 0.14, 1.7), '#c0392b', 0, 0.2, 0, sledG); [-1, 1].forEach(q => mesh(new T.BoxGeometry(0.1, 0.1, 2), '#ffd23f', q * 0.45, 0.06, 0.1, sledG)); mesh(new T.BoxGeometry(1.1, 0.4, 0.1), '#c0392b', 0, 0.4, -0.8, sledG); sledG.visible = false; scene.add(sledG); }
+  // computer birds skating on the rink
+  { const sk = [['penguin', { neck: 'scarf' }, 4.5, 0.9], ['candycane', { head: 'earmuffs' }, 7.2, -0.7], ['snowbird', { head: 'santa' }, 9.6, 0.55]].map(([k, acc, rad, sp], i) => { const spec = SPECIES[k], g = new T.Group(), b = new T.Group(); g.add(b); const parts = spec.build(b); dress(parts, spec, b, acc);
+      parts.wings.forEach(w => { w.rotation.z = -w.userData.s * 0.7; w.rotation.y = w.userData.s * 0.3; }); g.scale.setScalar(spec.scale); scene.add(g); return { g, b, parts, rad, sp, o: i * 2.1 }; });
+    animated.push(() => { if (place !== 'w') return; sk.forEach(s => { const a = t * s.sp + s.o, wob = Math.sin(t * 0.7 + s.o) * 1.2; s.g.position.set(RINK.x + Math.cos(a) * (s.rad + wob), RINK.h, RINK.z + Math.sin(a) * (s.rad + wob)); s.g.rotation.y = Math.atan2(-Math.sin(a) * s.sp, Math.cos(a) * s.sp); s.b.rotation.z = Math.sin(t * 3 + s.o) * 0.14; s.b.rotation.x = 0.12; s.parts.legs.forEach((l, i) => { l.rotation.x = Math.sin(t * 3 + s.o + i * Math.PI) * 0.5; }); }); }); }
+  // the Big House task: lost buttons and three things the person can say
+  bhButtons = [0, 1, 2, 3, 4].map(i => { const m = emis(new T.CylinderGeometry(0.75, 0.75, 0.2, 16), ['#ffd23f', '#e8243c', '#3bb7ff', '#44e08a', '#b28dff'][i], 0, -50, 0, 0.8); m.rotation.x = Math.PI / 2; [[-0.25, 0.25], [0.25, 0.25], [-0.25, -0.25], [0.25, -0.25]].forEach(([a, b]) => mesh(new T.CylinderGeometry(0.1, 0.1, 0.24, 6), '#3a2614', a, 0, b, m)); m.visible = false; return m; });
+  const mk = lines => { const s = paper(lines, 9); s.position.set(0, 18.4, 0); s.visible = false; bhOwner.add(s); return s; };
+  bhTalk = { hi: bhOwner.userData.sp, ask: mk(['I lost 5 shiny buttons in my house.', 'Can you find them for me?']), look: mk(['My buttons are on the floor.', 'Look in every room!']), back: mk(['You found them all!', 'Bring them here, please.']), thanks: mk(['Thank you, little bird!', 'Come back tomorrow for a new task.']) };
+}
 // shop pictures of furniture and pets
 const fpics = {};
 try {
@@ -1657,8 +1890,12 @@ const updateCtx = busy => { let txt = '';
   if (!busy && nearNpc) { txt = 'Trade with this bird'; ctxAct = () => openTrade(nearNpc); }
   else if (!busy && save.giftDay !== today() && Math.hypot(pos.x + 12, pos.z + 9) < 5.5) { txt = "Open today's gift"; ctxAct = openGift; }
   else if (!busy && place === 'w' && Math.hypot(pos.x - HOUSE.door[0], pos.z - HOUSE.door[1]) < 5) { txt = 'Go into my birdhouse'; ctxAct = () => { visit = null; goPlace('h'); }; }
+  else if (!busy && place === 'w' && Math.hypot(pos.x - BIGD.x, pos.z - BIGD.z) < 6.5) { txt = 'Go into the Big House'; ctxAct = () => goPlace('b'); }
   else if (!busy && place === 'w') { const N = NB.find(N => Math.hypot(pos.x - N.at[0], pos.z - N.at[1]) < 5.5);
+    const H2 = !N && XH.find(N => Math.hypot(pos.x - N.out[0], pos.z - N.out[1]) < 3.4), [stx, stz] = SLED.top, [sbx, sbz] = SLED.bot;
     if (N) { txt = `Visit ${N.name}'s house`; ctxAct = () => { visit = N; goPlace('h'); }; }
+    else if (H2) { txt = `Go into ${H2.name}'s house`; ctxAct = () => { visit = H2; goPlace('h'); }; }
+    else if (Math.hypot(pos.x - sbx, pos.z - sbz) < 5 || (pos.y > 7 && Math.hypot(pos.x - stx, pos.z - stz) < 5)) { txt = 'Ride the sled'; ctxAct = startSled; }
     else { const [lx, lz] = toL(CAVE, pos.x, pos.z); if (lx > -6 && lx < 6 && lz > -18 && lz < -14.5 && pos.y < 5) { txt = save.realms.d ? 'Go to the Depths' : 'Type the secret code'; ctxAct = save.realms.d ? () => goPlace('d') : openKeypad; } } }
   if (txt) { if (ctxBtn.textContent !== txt) ctxBtn.textContent = txt; ctxBtn.style.display = 'block'; } else ctxBtn.style.display = 'none'; };
 // names in the bird book
@@ -1680,17 +1917,17 @@ const mkBub = (parent, spec) => { const s = new T.Sprite(new T.SpriteMaterial({ 
   s.scale.set(2.7 / spec.scale, 0.9 / spec.scale, 1); s.position.y = (spec.key === 'balloon' ? 4.2 : 3.1) / spec.scale; parent.add(s); return s; };
 let myBub = mkBub(bird, SPECIES.sparrow);
 const num = v => typeof v === 'number' && isFinite(v);
-const accOf = d => ({ head: ACC[d.h] ? d.h : null, face: ACC[d.fc] ? d.fc : null, neck: ACC[d.nk] ? d.nk : null });
+const accOf = d => ({ head: ACC[d.h] ? d.h : null, face: ACC[d.fc] ? d.fc : null, neck: ACC[d.nk] ? d.nk : null, beak: ACC[d.bk] ? d.bk : null, side: ACC[d.sd] ? d.sd : null });
 const dropFriend = id => { const f = friends.get(id); if (f) { scene.remove(f.g); friends.delete(id); } };
 const upsertFriend = p => {
   if (p.kind !== 'viewer' || (p.isMe && p.sameTab)) return;
   const d = p.presence || {}; if (!num(d.x) || !num(d.y) || !num(d.z) || !num(d.r)) return;
-  const key = typeof d.k === 'string' && Object.prototype.hasOwnProperty.call(SPECIES, d.k) ? d.k : 'sparrow', acc = accOf(d), sig = key + '|' + acc.head + '|' + acc.face + '|' + acc.neck;
+  const key = typeof d.k === 'string' && Object.prototype.hasOwnProperty.call(SPECIES, d.k) ? d.k : 'sparrow', acc = accOf(d), sig = key + '|' + acc.head + '|' + acc.face + '|' + acc.neck + '|' + acc.beak + '|' + acc.side;
   let f = friends.get(p.peer);
-  if (!f) { if (friends.size >= 11) return; f = { g: new T.Group(), sig: '', n: num(d.n) ? d.n : 0, bubT: 0, flap: 0 }; f.g.position.set(clamp(d.x, -140, 140), clamp(d.y, 0, 45), clamp(d.z, -140, 140)); f.yaw = d.r; scene.add(f.g); friends.set(p.peer, f); }
+  if (!f) { if (friends.size >= 11) return; f = { g: new T.Group(), sig: '', n: num(d.n) ? d.n : 0, bubT: 0, flap: 0 }; f.g.position.set(clamp(d.x, -170, 170), clamp(d.y, 0, 45), clamp(d.z, -170, 170)); f.yaw = d.r; scene.add(f.g); friends.set(p.peer, f); }
   if (f.sig !== sig) { if (f.b) f.g.remove(f.b); f.sig = sig; f.spec = SPECIES[key]; f.b = new T.Group(); f.g.add(f.b); f.parts = f.spec.build(f.b); dress(f.parts, f.spec, f.b, acc); f.g.scale.setScalar(f.spec.scale);
     if (f.bub) f.g.remove(f.bub); f.bub = mkBub(f.g, f.spec); }
-  f.tx = clamp(d.x, -140, 140); f.ty = clamp(d.y, 0, 45); f.tz = clamp(d.z, -140, 140); f.tyaw = d.r; f.air = !!d.a; f.mv = !!d.m; f.fl = !!d.f; f.g.visible = !d.w; const dg = d.g; f.gm = dg && typeof dg === 'object' && num(dg.i) && GAMES[dg.k] && (dg.s === 'l' || dg.s === 'p') ? { i: dg.i, k: dg.k, s: dg.s } : null; f.gj = num(d.gj) ? d.gj : 0; f.gs = num(d.gs) ? d.gs : 0;
+  f.tx = clamp(d.x, -170, 170); f.ty = clamp(d.y, 0, 45); f.tz = clamp(d.z, -170, 170); f.tyaw = d.r; f.air = !!d.a; f.mv = !!d.m; f.fl = !!d.f; f.g.visible = !d.w; const dg = d.g; f.gm = dg && typeof dg === 'object' && num(dg.i) && GAMES[dg.k] && (dg.s === 'l' || dg.s === 'p') ? { i: dg.i, k: dg.k, s: dg.s } : null; f.gj = num(d.gj) ? d.gj : 0; f.gs = num(d.gs) ? d.gs : 0;
   if (num(d.n) && d.n !== f.n) { f.n = d.n; const i = d.e | 0; if (i >= 0 && i < PHRASES.length) { f.bub.material.map = phraseTex[i]; f.bubT = 3.5; chirp(); } }
 };
 const leaveRoom = quiet => { if (roomOff) { try { roomOff(); } catch (e) {} } roomOff = null; if (room) room.leave().catch(() => {}); room = null; roomCode = ''; lastSent = '';
@@ -1730,7 +1967,7 @@ function friendsTick(dt, c) {
   const label = `Room ${roomCode.toUpperCase()}: ${friends.size + 1} ${friends.size ? 'birds' : 'bird'}`; if (roomPill.textContent !== label) roomPill.textContent = label;
   const now = performance.now();
   if (now - lastSend > 90) { lastSend = now; const r2 = v => Math.round(v * 100) / 100;
-    const pl = { x: r2(pos.x), y: r2(pos.y), z: r2(pos.z), r: r2(yaw), k: save.current, h: save.acc.head || '', fc: save.acc.face || '', nk: save.acc.neck || '', a: c.air ? 1 : 0, m: c.moving ? 1 : 0, f: c.fly ? 1 : 0, e: myEmote, n: emoteN, w: place === 'w' ? 0 : 1, gj: game ? game.i : 0, gs: game ? game.score : 0, g: game && game.host && (game.s === 'l' || game.s === 'p') ? { i: game.i, k: game.k, s: game.s } : 0 };
+    const pl = { x: r2(pos.x), y: r2(pos.y), z: r2(pos.z), r: r2(yaw), k: save.current, h: save.acc.head || '', fc: save.acc.face || '', nk: save.acc.neck || '', bk: save.acc.beak || '', sd: save.acc.side || '', a: c.air ? 1 : 0, m: c.moving ? 1 : 0, f: c.fly ? 1 : 0, e: myEmote, n: emoteN, w: place === 'w' ? 0 : 1, gj: game ? game.i : 0, gs: game ? game.score : 0, g: game && game.host && (game.s === 'l' || game.s === 'p') ? { i: game.i, k: game.k, s: game.s } : 0 };
     const s = JSON.stringify(pl); if (s !== lastSent) { lastSent = s; room.presence(pl).catch(() => {}); } }
   for (const f of friends.values()) {
     const k = Math.min(1, dt * 10); f.g.position.x += (f.tx - f.g.position.x) * k; f.g.position.y += (f.ty - f.g.position.y) * k; f.g.position.z += (f.tz - f.g.position.z) * k;
@@ -1752,13 +1989,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const placeBar = $('placeBar'), homeEl = $('homeUI'), pondEl = $('pondUI');
 let homeTab = 'furn', barFor = '';
 const barKey = () => place + (visit ? visit.name : '');
-const goPlace = p => { finishPondHatch(); place = p; vy = 0; closeAll(); clearInput(); const Q = REALMS[p]; if (p !== 'h' && p !== 'p') { if (visit && p === 'w') { const [ax, az] = visit.at, d = Math.hypot(ax, az); pos.set(ax - ax / d * 4.6, 0, az - az / d * 4.6); } else if (!Q) pos.set(10.5, 0, 12.2); visit = null; }
+const goPlace = p => { finishPondHatch(); const from = place; place = p; vy = 0; closeAll(); clearInput(); const Q = REALMS[p]; if (p !== 'h' && p !== 'p') { if (visit && p === 'w') { const [ax, az] = visit.at, d = Math.hypot(ax, az); if (visit.xmas) pos.set(visit.out[0], 0, visit.out[1]); else pos.set(ax - ax / d * 4.6, 0, az - az / d * 4.6); } else if (!Q) pos.set(10.5, 0, 12.2); visit = null; }
+  if (from === 'b' && p === 'w') pos.set(BIGD.x * 0.94, 0, BIGD.z * 0.94);
+  if (p === 'b') { pos.set(BH.x + 8, 0, BH.z + BH.hd - 11); toast('Whoa, everything is giant in here! Flap up and explore.', 4.5); if (!save.seen.b) { save.seen.b = 1; addXP(40); store(); } }
   if (p === 'h') { if (visit && !save.met[visit.name]) { save.met[visit.name] = 1; store(); } pos.set(HOUSE.x, 0, HOUSE.z + 3); toast(visit ? `Welcome to ${visit.name}'s house! Walk up to say hi.` : 'Welcome home! Tap Furniture or Paint to make it yours.', 4); }
   else if (p === 'p') { pos.set(POND.x, 0, POND.z + 11); toast(visit ? `This is ${visit.name}'s pond. Look at their pets!` : save.pets.length ? 'Walk up to a pet with a coin over its head to collect.' : 'Welcome to your pond! Tap Pond pets to get a frog or duck egg.', 4.5); }
   else if (Q) { pos.set(Q.x, 0, Q.z + Q.r - 12); toast(Q.hi, 4.5); if (!save.realms[p]) { save.realms[p] = 1; addXP(60); store(); } }
   syncVisit(); yaw = camYaw = Math.PI; camPos.set(pos.x, 5, pos.z + 9); };
 const renderBar = () => { barFor = barKey(); const B = (go, txt) => `<button class="btn" data-go="${go}">${txt}</button>`;
-  placeBar.innerHTML = REALMS[place] ? B('w', 'Leave ' + REALMS[place].name) : visit ? (place === 'h' ? B('p', `See ${visit.name}'s pond`) : B('h', `${visit.name}'s house`)) + B('w', 'Back to the plaza')
+  placeBar.innerHTML = REALMS[place] ? B('w', 'Leave ' + REALMS[place].name) : place === 'b' ? B('w', 'Leave the Big House') : visit && visit.xmas ? B('w', 'Back to Christmas Town') : visit ? (place === 'h' ? B('p', `See ${visit.name}'s pond`) : B('h', `${visit.name}'s house`)) + B('w', 'Back to the plaza')
   : place === 'h' ? B('furn', 'Furniture') + B('paint', 'Paint') + B('p', 'Go to my pond') + B('w', 'Plaza') : B('pets', 'Pond pets') + B('h', 'My birdhouse') + B('w', 'Plaza'); };
 const renderHome = () => {
   $('htitle').textContent = homeTab === 'furn' ? 'Furniture' : 'Paint your house';
@@ -1785,17 +2024,24 @@ $('hgrid').addEventListener('click', e => { const d = e.target.dataset || {};
     save.coins -= it.price; save.house.items.push(o); placeFurn(o); addXP(10); store(); showCur(); ding(); closeAll(); toast(`You added a ${it.name.toLowerCase()}!`, 2.5); } });
 $('undoFurn').addEventListener('click', () => { const d = save.house.items.pop(); if (!d) return; const g = furnObjs.pop(); if (g) scene.remove(g); save.coins += FURN[d.k] ? FURN[d.k].price : 0; store(); showCur(); renderHome(); });
 const collectPet = o => { const n = Math.floor(petReady(o.p)); if (n < 1) return 0; save.coins += n; o.p.last = Date.now(); return n; };
+let sellAsk = null;
 function renderPond() {
-  const total = petObjs.reduce((a, o) => a + Math.floor(petReady(o.p)), 0), full = save.pets.length >= PETMAX;
+  const total = petObjs.reduce((a, o) => a + Math.floor(petReady(o.p)), 0), full = save.pets.length >= petMax(), ns = save.petSlots | 0;
   $('pnote').textContent = `You have ${save.coins} coins. Every egg hatches in a surprise color! Pets make coins all the time, even when you are away (they can hold one hour of coins).` + (full ? ' Your pond is full!' : '');
   $('pgrid').innerHTML = ['frog', 'duck'].map(k => { const P = PETS[k], ok = save.coins >= P.egg && !full; return card(fpics[k], P.name + ' egg', `Surprise color! Makes ${P.rate} coin${P.rate > 1 ? 's' : ''} a minute. Upgrade it to make more.`, { c: P.egg }, `<button class="btn" data-pet="${k}"${ok ? '' : ' disabled'}>${full ? 'Pond is full' : ok ? 'Buy' : 'Need more'}</button>`); }).join('') + '<div class="card wide" style="text-align:left;font-size:14px;font-weight:600"><b>Colors you can hatch</b>' + TIER.map((n, i) => `<div><b style="display:inline;font-size:14px">${n}${i ? ' (makes x' + PMULT[i] + ' coins)' : ''}:</b> ${Object.values(PAL).filter(c => c.t === i).map(c => c.n).join(', ')}</div>`).join('') + '<div><b style="display:inline;font-size:14px">Lucky effects:</b> ' + Object.values(PFX).map(f => f[0]).join(', ') + '</div></div>';
-  $('plist').innerHTML = save.pets.map((p, i) => { const P = PETS[p.k], cost = P.up * p.lvl, max = p.lvl >= PETLVL;
-    return `<div class="trow"><div><b>${petTitle(p)}, level ${p.lvl}</b><span>${PAL[p.pal] ? TIER[PAL[p.pal].t] + '. ' : ''}${petFx(p).length ? petFx(p).join(', ') + '. ' : ''}Makes ${petRate(p)} coins a minute.${max ? ' Top level!' : ''}</span></div><button class="btn" data-bud="${i}" style="background:#fff8e6">${p.buddy ? 'Stay here' : 'Follow me'}</button>${max ? '' : `<button class="btn" data-up="${i}"${save.coins >= cost ? '' : ' disabled'}>Upgrade (${cost})</button>`}</div>`; }).join('');
+  const sellVal = p => Math.floor((PETS[p.k].egg + PETS[p.k].up * p.lvl * (p.lvl - 1) / 2) / 2 * (PAL[p.pal] ? PMULT[PAL[p.pal].t] : 1));
+  $('plist').innerHTML = `<div class="trow" style="background:#e6f6ff"><div><b>Pet spots: ${save.pets.length} of ${petMax()}</b><span>${ns >= SLOTMAX ? 'Your pond is as big as it can get!' : 'Add a spot to keep one more pet.'}</span></div>${ns >= SLOTMAX ? '' : `<button class="btn" data-slot="1"${save.coins >= slotCost() ? '' : ' disabled'}>Add a spot (${slotCost()})</button>`}</div>` + save.pets.map((p, i) => { const P = PETS[p.k], cost = P.up * p.lvl, max = p.lvl >= PETLVL;
+    return `<div class="trow"><div><b>${petTitle(p)}, level ${p.lvl}</b><span>${PAL[p.pal] ? TIER[PAL[p.pal].t] + '. ' : ''}${petFx(p).length ? petFx(p).join(', ') + '. ' : ''}Makes ${petRate(p)} coins a minute.${max ? ' Top level!' : ''}</span></div><button class="btn" data-bud="${i}" style="background:#fff8e6">${p.buddy ? 'Stay here' : 'Follow me'}</button><button class="btn" data-sell="${i}" style="background:#ffd6d6">${sellAsk === p ? 'Sure? +' + sellVal(p) : 'Sell'}</button>${max ? '' : `<button class="btn" data-up="${i}"${save.coins >= cost ? '' : ' disabled'}>Upgrade (${cost})</button>`}</div>`; }).join('');
   $('collectAll').textContent = `Collect all coins (${total})`; $('collectAll').disabled = total < 1;
 }
-$('pgrid').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.pet, P = PETS[k]; if (!P || save.coins < P.egg || save.pets.length >= PETMAX || visit || pondHatch || place !== 'p') return;
+$('pgrid').addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.pet, P = PETS[k]; if (!P || save.coins < P.egg || save.pets.length >= petMax() || visit || pondHatch || place !== 'p') return;
   save.coins -= P.egg; const p = Object.assign({ k, lvl: 1, last: Date.now() }, rollPet()); save.pets.push(p); addXP(30); store(); showCur(); ding(); closeAll(); startPondHatch(p); toast('Your egg is wobbling... what color will it be?', 2.5); });
-$('plist').addEventListener('click', e => { const bi = e.target.dataset && e.target.dataset.bud; if (bi !== undefined && save.pets[+bi]) { const q = save.pets[+bi], on = !q.buddy; save.pets.forEach(x => { delete x.buddy; }); if (on) q.buddy = true; store(); setBuddy(); renderPond(); if (on) { closeAll(); toast(`Your ${petTitle(q).toLowerCase()} will follow you everywhere now!`, 3.5); } return; }
+$('plist').addEventListener('click', e => { const ds = e.target.dataset || {};
+  if (ds.slot) { if ((save.petSlots | 0) < SLOTMAX && save.coins >= slotCost()) { save.coins -= slotCost(); save.petSlots = (save.petSlots | 0) + 1; store(); showCur(); ding(true); } renderPond(); return; }
+  if (ds.sell !== undefined && save.pets[+ds.sell] && !pondHatch) { const q = save.pets[+ds.sell]; if (sellAsk !== q) { sellAsk = q; renderPond(); return; }
+    const o = petObjs.find(x => x.p === q), v = Math.floor((PETS[q.k].egg + PETS[q.k].up * q.lvl * (q.lvl - 1) / 2) / 2 * (PAL[q.pal] ? PMULT[PAL[q.pal].t] : 1)); if (o) { collectPet(o); scene.remove(o.g); petObjs.splice(petObjs.indexOf(o), 1); }
+    save.pets.splice(+ds.sell, 1); save.coins += v; sellAsk = null; store(); showCur(); ding(); if (q.buddy) setBuddy(); renderPond(); return; }
+  sellAsk = null; const bi = e.target.dataset && e.target.dataset.bud; if (bi !== undefined && save.pets[+bi]) { const q = save.pets[+bi], on = !q.buddy; save.pets.forEach(x => { delete x.buddy; }); if (on) q.buddy = true; store(); setBuddy(); renderPond(); if (on) { closeAll(); toast(`Your ${petTitle(q).toLowerCase()} will follow you everywhere now!`, 3.5); } return; }
   const i = e.target.dataset && e.target.dataset.up; if (i === undefined) return; const p = save.pets[+i]; if (!p || p.lvl >= PETLVL) return; const cost = PETS[p.k].up * p.lvl; if (save.coins < cost) return;
   const o = petObjs.find(q => q.p === p); if (o) collectPet(o); save.coins -= cost; p.lvl++; store(); showCur(); ding(); renderPond(); });
 $('collectAll').addEventListener('click', () => { let n = 0; petObjs.forEach(o => { n += collectPet(o); }); if (n) { store(); showCur(); ding(true); } renderPond(); });
@@ -1828,9 +2074,9 @@ function homeTick(dt, busy) {
   }
 }
 // ---------- realms: portals, chests, code, neighbors ----------
-const realmSky = () => { const Q = REALMS[place]; if (Q) { scene.background.set(Q.bg); scene.fog.color.set(Q.bg); scene.fog.near = Q.fog[0]; scene.fog.far = Q.fog[1]; hemi.intensity = Q.hemi; sun.intensity = Q.sun; } else if (scene.fog.near !== 60) { scene.fog.near = 60; scene.fog.far = 170; } };
+const realmSky = () => { const Q = REALMS[place] || (place === 'b' ? BHSKY : null); if (Q) { scene.background.set(Q.bg); scene.fog.color.set(Q.bg); scene.fog.near = Q.fog[0]; scene.fog.far = Q.fog[1]; hemi.intensity = Q.hemi; sun.intensity = Q.sun; } else if (scene.fog.near !== 60) { scene.fog.near = 60; scene.fog.far = 170; } };
 function realmTick(dt, busy) {
-  buddyTick(dt);
+  buddyTick(dt); bhTick(dt, busy);
   for (const p of portals) { const on = p.from === place && (!p.night || sky.n > 0.5); p.g.visible = on; if (!on) continue; p.in1.material.opacity = 0.4 + Math.sin(t * 3) * 0.15; p.g.scale.setScalar(1 + Math.sin(t * 2.5) * 0.05);
     if (!busy && Math.hypot(pos.x - p.x, pos.y + 0.7 - p.y, pos.z - p.z) < 1.7) { goPlace(p.to); return; } }
   for (const c of chests) if (c.k === place && !save.chest[c.k] && !busy && Math.hypot(pos.x - c.x, pos.z - c.z) < 2.3 && pos.y < 2) { save.chest[c.k] = 1; c.lid.rotation.x = -1.2; save.diamonds += 15; save.coins += 100; addXP(80); store(); showCur(); ding(true); toast('You opened the realm treasure chest! +15 diamonds and +100 coins!', 5); }
@@ -1940,20 +2186,52 @@ const renderJournal = () => { const HINT = { d: 'Hint: there is a door at the ba
   const row = (a, b, on) => `<div class="trow"${on ? ' style="background:#e6ffd9"' : ''}><div><b>${a}</b><span>${b}</span></div></div>`, nf = Object.keys(REALMS).filter(k => save.realms[k]).length;
   $('jnote').textContent = `Realms found: ${nf} of 3. Treasure chests opened: ${Object.keys(REALMS).filter(k => save.chest[k]).length} of 3.`;
   $('jbody').innerHTML = Object.keys(REALMS).map(k => save.realms[k] ? row(cap(REALMS[k].name), save.chest[k] ? 'Found! Treasure chest opened.' : 'Found! The treasure chest is still waiting.', true) : row('???', HINT[k])).join('')
+    + row('Christmas Town', save.seen.x ? 'Visited!' : 'Not visited yet. Look for the candy cane gate.', !!save.seen.x) + row('Big House', save.chest.b ? 'Visited, and you found the cookie jar treasure!' : save.seen.b ? 'Visited! A treasure is hiding in the kitchen.' : 'Not visited yet. It is the giant house by the plaza.', !!save.chest.b)
     + row('Secret code parts', CODEP.map((p, i) => save.code[i] ? p : '??').join(' '), save.code.every(Boolean))
     + row('Neighbors visited', NB.map(N => N.name + (save.met[N.name] ? ' ✓' : ' ?')).join(', '), NB.every(N => save.met[N.name])); };
 $('journalBtn').addEventListener('click', () => { if (hatch) return; clearInput(); renderJournal(); journalEl.style.display = 'flex'; });
+// ---------- Christmas Town and Big House (logic) ----------
+let wasX = false;
+const BHSKY = { bg: '#f7e7c9', fog: [70, 200], hemi: 0.95, sun: 0.55 };
+// the rooms of the Big House: main room, bedroom, bathroom, and the two doorways
+const BHZ = [[-36, 36, -26, 26, 0], [-96, -38, -22, 22, 0], [4, 52, -66, -28, 0], [-39.6, -34.4, 4, 12, 1], [24, 32, -29.6, -24.4, 2]];
+const bhFit = (p, m, cam) => { let bx = p.x, bz = p.z, bd = 1e9; for (const [x1, x2, z1, z2, door] of BHZ) { if (door && !cam && p.y > 16.6) continue; const mx = door === 1 ? 0 : m, mz = door === 2 ? 0 : m;
+    const cx = clamp(p.x, BH.x + x1 + mx, BH.x + x2 - mx), cz = clamp(p.z, BH.z + z1 + mz, BH.z + z2 - mz), d = (p.x - cx) ** 2 + (p.z - cz) ** 2; if (d < bd) { bd = d; bx = cx; bz = cz; } } p.x = bx; p.z = bz; };
+const startSled = () => { closeAll(); clearInput(); sled = { u: 0 }; chirp(); toast('Wheee! Hold on tight!', 2.5); };
+function sledTick(dt) { if (!sled) return; if (place !== 'w') { sled = null; sledG.visible = false; return; }
+  const [tx, tz] = SLED.top, [bx, bz] = SLED.bot, L = Math.hypot(bx - tx, bz - tz), dx = (bx - tx) / L, dz = (bz - tz) / L, T1 = 2.3, vEnd = 2 * L / T1, run = 7, T2 = 2 * run / vEnd;
+  sled.u += dt; const u = sled.u - 0.6; let d = 0, slope = true;
+  if (u > T1 + T2) { sled = null; sledG.visible = false; pos.y = 0; vy = 0; addXP(3); return; }
+  if (u > T1) { const w = u - T1; d = L + vEnd * w - 0.5 * vEnd / T2 * w * w; slope = false; } else if (u > 0) d = L * (u / T1) ** 2;
+  const y = slope ? SLED.h * (1 - d / L) : 0; pos.set(tx + dx * d, y + 0.3, tz + dz * d); vy = 0; yaw = Math.atan2(dx, dz); standing = true;
+  sledG.visible = true; sledG.position.set(pos.x, y + 0.05, pos.z); sledG.rotation.set(slope ? Math.atan(SLED.h / L) : 0, yaw, 0, 'YXZ'); }
+let bathT = 0;
+function bhTick(dt, busy) {
+  if (place !== 'b') return; bhAnim.forEach(f => f());
+  const o = bhOwner.position, u = bhOwner.userData, near = Math.hypot(pos.x - o.x, pos.z - o.z) < 15, td = today();
+  if (near && !busy && !(save.bht && save.bht.d === td)) { const ix = BSPOTS.map((_, i) => i); for (let i = ix.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ix[i], ix[j]] = [ix[j], ix[i]]; }
+    save.bht = { d: td, s: ix.slice(0, 5), g: [], done: 0 }; store(); ding(); toast('New task! Find 5 lost buttons in the Big House.', 5); }
+  const Q = save.bht && save.bht.d === td ? save.bht : null, say = !Q ? 'hi' : Q.done ? 'thanks' : Q.g.length >= 5 ? 'back' : Q.g.length ? 'look' : 'ask';
+  for (const k in bhTalk) bhTalk[k].visible = near && k === say;
+  bhButtons.forEach((m, i) => { const on = !!Q && !Q.done && !Q.g.includes(i); m.visible = on; if (!on) return; const [ax, az] = BSPOTS[Q.s[i]]; m.position.set(BH.x + ax, 1 + Math.sin(t * 2 + i) * 0.15, BH.z + az); m.rotation.z = t * 1.5;
+    if (!busy && pos.y < 3 && Math.hypot(pos.x - m.position.x, pos.z - m.position.z) < 1.9) { Q.g.push(i); store(); ding(); toast(Q.g.length < 5 ? `Button ${Q.g.length} of 5! Keep looking in every room.` : 'You found all 5 buttons! Bring them to the person.', 4); } });
+  if (Q && !Q.done && Q.g.length >= 5 && !busy && Math.hypot(pos.x - o.x, pos.z - o.z) < 12) { Q.done = 1; save.coins += 80; save.diamonds += 3; addXP(60); store(); showCur(); ding(true); toast('Task done! The person gave you 80 coins and 3 diamonds!', 5); }
+  { const lx = pos.x - BH.x, lz = pos.z - BH.z; if (lx > 9 && lx < 35 && lz > -64.6 && lz < -55.4 && pos.y > 6.5 && pos.y < 8.2 && t > bathT) { bathT = t + 25; chirp(); toast('Splash! Bubble bath time!', 3); } }
+  const want = near ? clamp(wrap(Math.atan2(pos.x - o.x, pos.z - o.z) - bhOwner.rotation.y), -1, 1) : Math.sin(t * 0.5) * 0.15; u.head.rotation.y += (want - u.head.rotation.y) * Math.min(1, dt * 3);
+  if (!save.chest.b && !busy && Math.hypot(pos.x - bhJar.x, pos.z - bhJar.z) < 4.4 && pos.y > 11 && pos.y < 16) { save.chest.b = 1; bhJar.lid.position.set(bhJar.x + 4.6, 11.9, bhJar.z - 1); save.diamonds += 15; save.coins += 100; addXP(80); store(); showCur(); ding(true); toast('You opened the giant cookie jar! +15 diamonds and +100 coins!', 5); }
+}
 const placeClamp = () => {
   if (place === 'h') { pos.x = clamp(pos.x, HOUSE.x - HOUSE.hw + 0.6, HOUSE.x + HOUSE.hw - 0.6); pos.z = clamp(pos.z, HOUSE.z - HOUSE.hd + 0.6, HOUSE.z + HOUSE.hd - 0.6); if (pos.y > 3) { pos.y = 3; vy = Math.min(vy, 0); } }
+  else if (place === 'b') { bhFit(pos, 0.7); const lx = pos.x - BH.x, lz = pos.z - BH.z, top = (lx < -35.4 && lx > -38.6) || (lz < -25.4 && lz > -28.6) ? 16.4 : BH.H - 2; if (pos.y > top) { pos.y = top; vy = Math.min(vy, 0); } }
   else if (REALMS[place]) { const Q = REALMS[place], dx = pos.x - Q.x, dz = pos.z - Q.z, d = Math.hypot(dx, dz); if (d > Q.r) { pos.x = Q.x + dx / d * Q.r; pos.z = Q.z + dz / d * Q.r; } if (pos.y > Q.ceil) { pos.y = Q.ceil; vy = Math.min(vy, 0); } }
   else { const dx = pos.x - POND.x, dz = pos.z - POND.z, d = Math.hypot(dx, dz); if (d > POND.r) { pos.x = POND.x + dx / d * POND.r; pos.z = POND.z + dz / d * POND.r; } if (pos.y > 12) { pos.y = 12; vy = Math.min(vy, 0); } }
 };
-const regions = [[0, 0, 55], ...areas.map(a => [a.cx, a.cz, 30])];
+const regions = [[0, 0, 55], ...areas.map(a => [a.cx, a.cz, 30]), [XM.x, XM.z, XM.r], [BIGD.x * 0.92, BIGD.z * 0.92, 17]];
 const welcome = { Snow: 'Welcome to the Snow! Peek inside the igloos.', Garden: 'Welcome to the Garden! A golden coin is hiding in the bush maze.', Waterfall: 'Welcome to the Waterfall! I wonder what is behind it...' };
 
 function step(dt) {
   t += dt;
-  const busy = !!hatch || uiOpen();
+  const busy = !!hatch || uiOpen() || !!sled;
   let ix = busy ? 0 : jv.x, iy = busy ? 0 : jv.y;
   if (!busy) {
   if (keys.KeyW || keys.ArrowUp) iy += 1; if (keys.KeyS || keys.ArrowDown) iy -= 1;
@@ -1965,9 +2243,10 @@ function step(dt) {
   const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
   const mx = fx * iy - fz * ix, mz = fz * iy + fx * ix;
   const ground = pos.y <= 0.001 || standing;
-  const onSnow = !cur.canFly && Math.hypot(pos.x - SNOW.cx, pos.z - SNOW.cz) < 31;
+  const inX = place === 'w' && Math.hypot(pos.x - XM.x, pos.z - XM.z) < XM.r + 1, onRink = inX && pos.y > RINK.h - 0.3 && pos.y < RINK.h + 0.1 && Math.hypot(pos.x - RINK.x, pos.z - RINK.z) < RINK.r + 1;
+  const onSnow = !cur.canFly && (inX || Math.hypot(pos.x - SNOW.cx, pos.z - SNOW.cz) < 31);
   const sliding = onSnow && ground && il > 0.1;
-  const speed = ground ? (sliding ? 13 : cur.walk) : cur.air;
+  const speed = ground ? (sliding ? 13 : cur.walk * (onRink ? 1.8 : 1)) : cur.air;
   pos.x += mx * speed * dt; pos.z += mz * speed * dt;
   const moving = Math.hypot(mx, mz) > 0.05;
   if (moving) { const target = Math.atan2(mx, mz); let d = target - yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); yaw += d * Math.min(1, dt * 10);
@@ -1989,6 +2268,7 @@ function step(dt) {
     let [lx, lz] = toL(b, pos.x, pos.z);
     const qx = clamp(lx, b.x1, b.x2), qz = clamp(lz, b.z1, b.z2), ddx = lx - qx, ddz = lz - qz, d2 = ddx * ddx + ddz * ddz;
     if (d2 >= 0.2025) continue;
+    if (b.step && prevY < b.y2 - 0.05 && prevY >= b.y2 - 0.7) { if (ddx === 0 && Math.abs(lz - (b.z1 + b.z2) / 2) < 0.32 && vy <= 0.01) { pos.y = b.y2; vy = 0; standing = true; } continue; }
     if (prevY >= b.y2 - 0.05) { pos.y = b.y2; if (vy < 0) vy = 0; standing = true; continue; }
     if (prevY + 1.1 <= b.y1 + 0.05) { pos.y = b.y1 - 1.1; if (vy > 0) vy = 0; continue; }
     if (d2 > 1e-6) { const d = Math.sqrt(d2); lx = qx + ddx / d * 0.45; lz = qz + ddz / d * 0.45; }
@@ -2018,6 +2298,7 @@ function step(dt) {
   const inMaze = pos.x > MAZE.x0 && pos.x < MAZE.x1 && pos.z > MAZE.z0 && pos.z < MAZE.z1;
   if (inMaze && pos.y > 1.6) { pos.y = 1.6; vy = Math.min(vy, 0); }
   if (place !== 'w') placeClamp();
+  sledTick(dt);
   let bestE = place === 'w' ? 1e9 : -1, bestR = null;
   for (const rg of regions) { const e = Math.hypot(pos.x - rg[0], pos.z - rg[1]) - rg[2]; if (e < bestE) { bestE = e; bestR = rg; } }
   if (bestE > 0) { const [cx, cz, r] = bestR, dx = pos.x - cx, dz = pos.z - cz, d = Math.hypot(dx, dz); pos.x = cx + dx / d * r; pos.z = cz + dz / d * r; }
@@ -2026,6 +2307,8 @@ function step(dt) {
   const inCave = clx > -6 && clx < 6 && clz > -18 && clz < -10.5 && pos.y < 5;
   // area messages
   const here = areas.find(a => Math.hypot(pos.x - a.cx, pos.z - a.cz) < 30) || null;
+  if (inX !== wasX) { wasX = inX; if (inX) { toast('Welcome to Christmas Town! Find the spiral stairs up to the ice rink.', 4.5); if (!save.seen.x) { save.seen.x = 1; addXP(40); store(); } } }
+  if (onRink && il > 0.1 && t > toastUntil + 20) toast('Wheee! You skate fast on the ice!', 2.5);
   if (here !== curArea) { curArea = here; if (here) toast(welcome[here.name]); }
   if (inMaze && !wasMaze) toast('You are in the bush maze! Find your way to the golden coin.');
   if (inCave && !wasCave) toast('Whoa! You found the secret cave behind the waterfall!');
@@ -2134,6 +2417,7 @@ function step(dt) {
   const h = Math.sin(pitch) * dist, back = Math.cos(pitch) * dist;
   const want = new T.Vector3(pos.x - Math.sin(camYaw) * back, Math.max(1, pos.y + 1.2 + h), pos.z - Math.cos(camYaw) * back);
   if (inCave) { const [lx, lz] = toL(CAVE, want.x, want.z); [want.x, want.z] = toW(CAVE, clamp(lx, -5.3, 5.3), clamp(lz, -17.4, -11.4)); want.y = Math.min(want.y, 4.4); }
+  if (place === 'b') { bhFit(want, 0.8, true); want.y = Math.min(want.y, BH.H - 0.8); }
   if (hatch) want.set(EGG.x, 3.2, EGG.z + 6.5);
   camPos.lerp(want, Math.min(1, dt * (inCave ? 10 : hatch ? 3 : 6))); camera.position.copy(camPos);
   bird.visible = !hatch; shadow.visible = !hatch;
